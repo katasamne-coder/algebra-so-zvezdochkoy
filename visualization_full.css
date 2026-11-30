@@ -1,0 +1,18 @@
+
+.viz-panel { margin: 18px 0 22px; padding: clamp(16px,3vw,24px); border: 1px solid #d3e4db; background: #f8fbf9; border-radius: 16px; color: #25443a; }
+.viz-panel h3 { margin: 0 0 9px; font-size: 1.05rem; line-height: 1.4; }
+.viz-panel p { line-height: 1.65; margin: 8px 0 14px; }
+.viz-panel svg { width: 100%; max-width: 540px; height: auto; display: block; margin: 10px auto; background: #fff; border-radius: 10px; }
+.viz-steps { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+.viz-steps span { border-radius: 9px; padding: 9px 12px; background: white; border: 1px solid #d6e3dc; font-size: .92rem; line-height: 1.4; }
+.viz-control { display: grid; gap: 7px; font-size: .88rem; font-weight: 650; margin-top: 15px; }
+.viz-control input { display: block; accent-color: #318f70; width: 100%; min-height: 26px; }
+.viz-control output { justify-self: end; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.viz-panel .viz-note { font-size: .8rem; color: #647e73; margin-bottom: 0; }
+.viz-reveal { margin: 12px 0 20px; }
+.viz-reveal .viz-panel { margin-top: 12px; }
+@media (prefers-color-scheme: dark) {
+  .viz-panel { background: #172b24; color: #e3f5e9; border-color: #37574a; }
+  .viz-steps span { background: #203a30; color: #e3f5e9; border-color: #3b5b4c; }
+  .viz-panel .viz-note { color: #a2bbac; }
+}

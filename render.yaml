@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: algebra-nestandartno-demo
+    runtime: static
+    buildCommand: "echo Static site ready"
+    staticPublishPath: .
