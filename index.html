@@ -2,23 +2,24 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Алгебра нестандартно — интерактивные мини-уроки, банк задач и конструктор контрольных работ для 7–9 классов.">
-<title>Алгебра нестандартно · Учись решать иначе</title>
+<meta name="description" content="Алгебра со звёздочкой — интерактивные мини-уроки, банк задач и конструктор контрольных работ для 7–9 классов.">
+<title>Алгебра со звёздочкой ✦ Учись мыслить нестандартно</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="visualization_full.css">
 <link rel="stylesheet" href="test_security.css">
 <link rel="stylesheet" href="teacher_builder.css">
 <link rel="stylesheet" href="teacher_assessments.css">
+<link rel="stylesheet" href="auth.css">
 <style>.cabinet-link{display:block;margin:10px 0;padding:10px 14px;border:1px solid #cdd7de;border-radius:10px;color:inherit;text-decoration:none;font-weight:600}.cabinet-link:hover{background:#e8f1ed}</style>
 <style>.public-demo-note{padding:10px 14px;border:1px solid #d6e0e6;border-radius:12px;margin:12px 0;font-size:12px;line-height:1.4}.public-demo-note strong{display:block;margin-bottom:4px}</style>
 </head>
 <body>
 <div class="shell">
 <aside class="sidebar" aria-label="Навигация">
-  <a href="#home" class="brand" data-page="home"><span class="brand-mark">∑</span><span>алгебра<span class="brand-accent">.</span><small>нестандартно</small></span></a>
+  <a href="#home" class="brand" data-page="home"><span class="brand-mark">∑</span><span>алгебра<span class="brand-accent">.</span><small>со звёздочкой ✦</small></span></a>
   <p class="nav-label">ОБРАЗОВАТЕЛЬНАЯ ПЛАТФОРМА</p><div class="chosen-grade"><span id="currentGrade">Сначала выбери класс</span><button onclick="go('home')">Сменить</button></div>
   
-  <div class="public-demo-note"><strong>Демонстрационная версия</strong>Уроки и задачи доступны без регистрации. Прогресс хранится только в этом браузере. Личные кабинеты и синхронизация не подключены.</div>
+  <div class="public-demo-note"><strong>Демонстрационная версия</strong>Уроки и задачи доступны без регистрации. Вход и регистрация подключены к Supabase. Учебный прогресс пока хранится только в этом браузере; закрытые контрольные и синхронизация ещё не подключены.</div>
   <nav class="nav" id="nav">
     <button data-page="home" class="nav-button active"><span>⌂</span> Выбор класса</button><button data-page="class" class="nav-button class-only"><span>▦</span> Разделы класса</button>
     <button data-page="lessons" class="nav-button class-only"><span>▤</span> Мини-уроки</button>
@@ -32,7 +33,7 @@
 <div class="main-area">
   <header class="topbar"><button class="mobile-menu" id="menuButton" aria-label="Открыть меню">☰</button><div class="topbar-breadcrumb" id="breadcrumb">Главная / Обзор</div><span class="topbar-pill">✦ Учимся мыслить нестандартно</span></header>
   <main id="app" tabindex="-1"></main>
-  <footer>Алгебра нестандартно · интерактивный образовательный ресурс <span>Разработано для изучения нестандартных задач в 7–9 классах</span></footer>
+  <footer>Алгебра со звёздочкой · интерактивный образовательный ресурс <span>Разработано для изучения нестандартных задач в 7–9 классах</span></footer>
 </div>
 </div>
 <script src="data.js"></script>
@@ -45,5 +46,8 @@
 <script src="teacher_assessments.js"></script>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase_config.js"></script>
+<script src="auth.js"></script>
 </body>
 </html>
