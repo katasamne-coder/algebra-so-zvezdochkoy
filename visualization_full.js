@@ -49,7 +49,7 @@
     if(kind==='progression') {
       const cfg={'9.1.1':[6,9,12,15,18],'9.1.2':[40,55,70,85,100,115,130,145,160,175],'9.1.3':[10,12,14,16,18,20,22,24],'9.1.4':[6,10,14,18,22,26,30,34],'9.1.5':Array.from({length:16},(_,i)=>8+3*i)};
       const values=cfg[taskId]||[6,9,12,15,18], max=Math.max(...values), n=values.length;
-      const bars=values.map((v,i)=>`<rect x="${30+i*(280/n)}" y="${145-105*v/max}" width="${Math.max(8,280/n-6)}" height="${105*v/max}" rx="3" fill="${i%2?'#84bfa6':'#b4dbca'}"/><text x="${30+i*(280/n)+Math.max(8,280/n-6)/2}" y="160" text-anchor="middle" fill="#526273" font-size="9">${i+1}</text>`).join('');
+      const bars=values.map((v,i)=>`<rect x="${30+i*(280/n)}" y="${145-105*v/max}" width="${Math.max(8,280/n-6)}" height="${105*v/max}" rx="3" fill="${i%2?'#a48bda':'#d8c8f3'}"/><text x="${30+i*(280/n)+Math.max(8,280/n-6)/2}" y="160" text-anchor="middle" fill="#526273" font-size="9">${i+1}</text>`).join('');
       return `<svg viewBox="0 0 340 174" role="img" aria-label="Столбчатая диаграмма прогрессии">${bars}<path d="M22 145H326" stroke="#73869b" opacity=".7"/></svg>`;
     }
     if(['parabola','hole','linear','roots','interval','numberline'].includes(kind)) return graph(taskId, kind, null);
@@ -72,15 +72,15 @@
     let plot='',lab='';
     if(kind==='roots') {
       const a=param===null?5:param, off=id==='9.3.4'?3:2;
-      const r1=id==='9.3.3'?1:a-off,r2=id==='9.3.3'?a:a+off;plot=`<circle cx="${X(r1)}" cy="${y0}" r="5" fill="#208d72"/><circle cx="${X(r2)}" cy="${y0}" r="5" fill="#208d72"/><path d="M${X(r1)} ${y0}H${X(r2)}" stroke="#7ebca6" stroke-width="3"/>`;
+      const r1=id==='9.3.3'?1:a-off,r2=id==='9.3.3'?a:a+off;plot=`<circle cx="${X(r1)}" cy="${y0}" r="5" fill="#8069c8"/><circle cx="${X(r2)}" cy="${y0}" r="5" fill="#8069c8"/><path d="M${X(r1)} ${y0}H${X(r2)}" stroke="#b09adb" stroke-width="3"/>`;
       lab=`<text x="12" y="16" fill="#405769" font-size="12">a=${a}, корни ${r1} и ${r2}</text>`;
     } else if(kind==='interval'||kind==='numberline'){
       const parts={'9.2.1':[1,4],'9.2.2':[-5,3],'8.3.1':[2,2]}, arr=parts[id]||[-3,3];
-      if(id==='9.2.2')plot=`<path d="M12 ${y0}H${X(-5)} M${X(3)} ${y0}H328" stroke="#26866c" stroke-width="5" opacity=".5"/><circle cx="${X(-5)}" cy="${y0}" r="5" fill="#26866c"/><circle cx="${X(3)}" cy="${y0}" r="5" fill="#26866c"/>`;else if(id==='8.3.1')plot=`<circle cx="${X(2)}" cy="${y0}" r="6" fill="white" stroke="#26866c" stroke-width="2.5"/>`;else plot=`<circle cx="${X(arr[0])}" cy="${y0}" r="5" fill="white" stroke="#26866c" stroke-width="2.5"/><circle cx="${X(arr[1])}" cy="${y0}" r="5" fill="white" stroke="#26866c" stroke-width="2.5"/><path d="M${X(arr[0])} ${y0}H${X(arr[1])}" stroke="#26866c" stroke-width="5" opacity=".4"/>`;
+      if(id==='9.2.2')plot=`<path d="M12 ${y0}H${X(-5)} M${X(3)} ${y0}H328" stroke="#8069c8" stroke-width="5" opacity=".5"/><circle cx="${X(-5)}" cy="${y0}" r="5" fill="#8069c8"/><circle cx="${X(3)}" cy="${y0}" r="5" fill="#8069c8"/>`;else if(id==='8.3.1')plot=`<circle cx="${X(2)}" cy="${y0}" r="6" fill="white" stroke="#8069c8" stroke-width="2.5"/>`;else plot=`<circle cx="${X(arr[0])}" cy="${y0}" r="5" fill="white" stroke="#8069c8" stroke-width="2.5"/><circle cx="${X(arr[1])}" cy="${y0}" r="5" fill="white" stroke="#8069c8" stroke-width="2.5"/><path d="M${X(arr[0])} ${y0}H${X(arr[1])}" stroke="#8069c8" stroke-width="5" opacity=".4"/>`;
     } else {
       const func=id==='8.3.3'?x=>x*x-4*x+3:id==='8.3.5'?x=>x*x-4*x+1:id==='9.2.3'?x=>x*x-4:id==='9.2.4'?x=>x*x-5*x+6:id==='9.2.5'?x=>x*x-4*x+3:id==='8.3.4'?x=>x+3:id==='L6'?x=>x:id==='8.3.2'?x=>2*x-5:x=>x*x-4*x+1;
-      plot=`<path d="${choose(func,-3,6)}" fill="none" stroke="#288d70" stroke-width="2.4"/>`;
-      if(id==='8.3.4'||id==='L6')plot+=`<circle cx="${X(id==='L6'?4:3)}" cy="${Y(id==='L6'?4:6)}" r="6" fill="white" stroke="#288d70" stroke-width="2.5"/>`;
+      plot=`<path d="${choose(func,-3,6)}" fill="none" stroke="#8069c8" stroke-width="2.4"/>`;
+      if(id==='8.3.4'||id==='L6')plot+=`<circle cx="${X(id==='L6'?4:3)}" cy="${Y(id==='L6'?4:6)}" r="6" fill="white" stroke="#8069c8" stroke-width="2.5"/>`;
       if(param!==null && ['L6','8.3.3','8.3.4','8.3.5','9.2.3','9.2.4','9.2.5'].includes(id)){
         const lineY = Y(param);
         plot+=`<path d="M15 ${lineY}H325" stroke="#d18b3e" stroke-width="2.6" stroke-dasharray="7 4"/>`;

@@ -1,28 +1,28 @@
-#algebra-auth-button {margin-left:12px;padding:8px 13px;border:1px solid #c9d8d1;border-radius:10px;background:#fff;color:#205d47;cursor:pointer;font:inherit;font-weight:650}
-#algebra-auth-button:hover{background:#e7f2eb}
+#algebra-auth-button {margin-left:12px;padding:8px 13px;border:1px solid #ded7ee;border-radius:10px;background:#fff;color:#62519f;cursor:pointer;font:inherit;font-weight:650}
+#algebra-auth-button:hover{background:#f5f0ff}
 #algebra-auth-overlay{position:fixed;inset:0;background:rgba(13,28,30,.56);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
 #algebra-auth-overlay.open{display:flex}
-.algebra-auth-panel{background:#fff;color:#1b2926;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 12px 45px #0003;border-radius:18px;padding:24px;box-sizing:border-box}
+.algebra-auth-panel{background:#fff;color:#29243e;width:min(560px,100%);max-height:92vh;overflow:auto;box-shadow:0 12px 45px #0003;border-radius:18px;padding:24px;box-sizing:border-box}
 .algebra-auth-panel *{box-sizing:border-box}
 .algebra-auth-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .algebra-auth-head h2{margin:0;font-size:23px}
 .algebra-auth-close{background:transparent;border:0;font-size:27px;cursor:pointer;color:inherit}
 .algebra-auth-tabs{display:flex;gap:8px;margin-bottom:15px}
-.algebra-auth-tabs button,.algebra-auth-action{border:1px solid #c9d8d1;border-radius:9px;padding:9px 13px;cursor:pointer;background:#fff;color:#205d47;font:inherit}
-.algebra-auth-tabs button[aria-selected="true"],.algebra-auth-action.primary{background:#226b50;color:white;border-color:#226b50}
+.algebra-auth-tabs button,.algebra-auth-action{border:1px solid #ded7ee;border-radius:9px;padding:9px 13px;cursor:pointer;background:#fff;color:#62519f;font:inherit}
+.algebra-auth-tabs button[aria-selected="true"],.algebra-auth-action.primary{background:#7562c4;color:white;border-color:#7562c4}
 .algebra-auth-form{display:grid;gap:12px}
 .algebra-auth-form label{display:grid;gap:4px;font-size:14px;font-weight:600}
-.algebra-auth-form input{width:100%;border:1px solid #b9ccc3;border-radius:8px;padding:10px;font:inherit;min-width:0}
-.algebra-auth-small{color:#536961;font-size:12px;line-height:1.55}
-.algebra-auth-message{margin:12px 0 0;padding:10px;background:#f0f5f1;border-radius:8px;white-space:pre-wrap;line-height:1.45;font-size:14px}
+.algebra-auth-form input{width:100%;border:1px solid #d9d3e8;border-radius:8px;padding:10px;font:inherit;min-width:0}
+.algebra-auth-small{color:#746d86;font-size:12px;line-height:1.55}
+.algebra-auth-message{margin:12px 0 0;padding:10px;background:#f3f0fa;border-radius:8px;white-space:pre-wrap;line-height:1.45;font-size:14px}
 .algebra-auth-message.error{background:#fff1f0;color:#9e2929}
-.algebra-auth-section{border-top:1px solid #e1ebe4;margin-top:16px;padding-top:16px}
+.algebra-auth-section{border-top:1px solid #e6e1ef;margin-top:16px;padding-top:16px}
 .algebra-auth-section h3{margin:0 0 9px;font-size:17px}
 .algebra-auth-section p{line-height:1.5}
 .algebra-auth-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-.algebra-auth-row input{border:1px solid #b9ccc3;border-radius:7px;padding:9px;font:inherit;min-width:130px;flex:1}
+.algebra-auth-row input{border:1px solid #d9d3e8;border-radius:7px;padding:9px;font:inherit;min-width:130px;flex:1}
 .algebra-auth-list{padding-left:20px;line-height:1.7;overflow-wrap:anywhere}
-.algebra-auth-tag{display:inline-block;background:#e8f4eb;border-radius:6px;padding:3px 8px;font-size:12px}
+.algebra-auth-tag{display:inline-block;background:#f0ebfb;border-radius:6px;padding:3px 8px;font-size:12px}
 @media(max-width:700px){#algebra-auth-button{margin-left:4px;font-size:12px;padding:7px}.algebra-auth-panel{padding:16px}.algebra-auth-head h2{font-size:20px}}
 
 /* Вход обязателен: основной сайт невидим до получения профиля. */

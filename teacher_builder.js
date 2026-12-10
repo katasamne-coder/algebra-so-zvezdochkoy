@@ -155,7 +155,7 @@
    }
    if(t.visual==='line'){
      const l=num(t.lineFrom,-1),r=num(t.lineTo,3);const min=Math.min(l-2,-5),max=Math.max(r+2,5);const X=x=>20+(x-min)/(max-min)*310;
-     return `<div class="tb-viz"><svg viewBox="0 0 350 105" role="img" aria-label="Числовая прямая от ${l} до ${r}"><path d="M15 48H335" stroke="#697c87" stroke-width="2"/><path d="M${X(l)} 48H${X(r)}" stroke="#3b9c7a" stroke-width="5"/><circle cx="${X(l)}" cy="48" r="6" fill="${t.lineLeftClosed==='true'?'#3b9c7a':'white'}" stroke="#3b9c7a" stroke-width="2"/><circle cx="${X(r)}" cy="48" r="6" fill="${t.lineRightClosed==='true'?'#3b9c7a':'white'}" stroke="#3b9c7a" stroke-width="2"/><text x="${X(l)}" y="72" text-anchor="middle" font-size="12" fill="currentColor">${l}</text><text x="${X(r)}" y="72" text-anchor="middle" font-size="12" fill="currentColor">${r}</text></svg></div>`;
+     return `<div class="tb-viz"><svg viewBox="0 0 350 105" role="img" aria-label="Числовая прямая от ${l} до ${r}"><path d="M15 48H335" stroke="#697c87" stroke-width="2"/><path d="M${X(l)} 48H${X(r)}" stroke="#8d79d5" stroke-width="5"/><circle cx="${X(l)}" cy="48" r="6" fill="${t.lineLeftClosed==='true'?'#8d79d5':'white'}" stroke="#8d79d5" stroke-width="2"/><circle cx="${X(r)}" cy="48" r="6" fill="${t.lineRightClosed==='true'?'#8d79d5':'white'}" stroke="#8d79d5" stroke-width="2"/><text x="${X(l)}" y="72" text-anchor="middle" font-size="12" fill="currentColor">${l}</text><text x="${X(r)}" y="72" text-anchor="middle" font-size="12" fill="currentColor">${r}</text></svg></div>`;
    }
    if(t.visual==='progression'){
      const n=Math.max(2,Math.min(12,num(t.terms,5)));const first=num(t.first,6),d=num(t.difference,3);let rows='';for(let i=0;i<n;i++)rows+=`<div class="tb-stack"><span class="tb-pill">${i+1}</span><span style="display:inline-block;background:rgba(75,166,123,.25);border-radius:7px;padding:7px 12px">${esc(first+i*d)}</span></div>`;
@@ -166,8 +166,8 @@
  function attachVizActions(root){
    root.querySelectorAll('.tb-function').forEach(svg=>{
      function draw(m){const a=num(svg.dataset.a,1),b=num(svg.dataset.b,-4),c=num(svg.dataset.c,3);const X=x=>180+x*13,Y=y=>110-y*9;let plot='<path d="M10 110H350M180 8V210" stroke="#99a5ad" stroke-width="1"/>';let segments=[];
-      for(let x=-13;x<=13;x+=.12){const y=a*x*x+b*x+c;if(y>=-12&&y<=12)segments.push(`${segments.length?'L':'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`);else if(segments.length){plot+=`<path d="${segments.join(' ')}" stroke="#378e73" fill="none" stroke-width="2.3"/>`;segments=[];}}
-      if(segments.length)plot+=`<path d="${segments.join(' ')}" stroke="#378e73" fill="none" stroke-width="2.3"/>`;
+      for(let x=-13;x<=13;x+=.12){const y=a*x*x+b*x+c;if(y>=-12&&y<=12)segments.push(`${segments.length?'L':'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`);else if(segments.length){plot+=`<path d="${segments.join(' ')}" stroke="#8670d1" fill="none" stroke-width="2.3"/>`;segments=[];}}
+      if(segments.length)plot+=`<path d="${segments.join(' ')}" stroke="#8670d1" fill="none" stroke-width="2.3"/>`;
       plot+=`<path d="M10 ${Y(m)}H350" stroke="#cc8842" stroke-width="2" stroke-dasharray="6 4"/>`;
       svg.innerHTML=plot;
      }

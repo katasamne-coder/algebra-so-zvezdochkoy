@@ -1,0 +1,30 @@
+/* Единая визуальная система: светлый фон, сиреневые акценты. */
+:root { --blue:#7966c9;--blue2:#a391df;--green:#806acb;--mint:#eee7fa;--pale:#f0edfc;--border:#e9e5f1;--bg:#f8f9fd;--navy:#292645; }
+#algebra-auth-button,.algebra-auth-tabs button,.algebra-auth-action,.algebra-auth-row button{color:#62519f;border-color:#ded7ee;background:#fff}
+#algebra-auth-button:hover,.algebra-auth-tabs button:hover,.algebra-auth-action:hover{background:#f4f0fc}
+.algebra-auth-tabs button[aria-selected="true"],.algebra-auth-action.primary,.algebra-role-choice.primary{background:#7562c4!important;border-color:#7562c4!important;color:white!important}
+.algebra-auth-panel{color:#29243e;border:1px solid #e8e1f4}
+.algebra-auth-form input:focus,.algebra-auth-row input:focus{border-color:#9c8bda;outline-color:#a391df}
+.algebra-auth-tag{color:#6550a9;background:#f0ebfb}
+#teacherBuilder .tb-btn.primary,#teacherActivities .ta-btn.primary,#teacherActivities .ta-btn.active{background:#7562c4;color:white;border-color:#7562c4}
+#teacherBuilder .tb-preview{border-color:#b4a1dd}
+#teacherBuilder .tb-viz,#teacherActivities .ta-score{background:#f6f2fd}
+#teacherBuilder .tb-success{background:#f1ecfc;color:#604c9f}
+#teacherBuilder input:focus-visible,#teacherBuilder button:focus-visible,#teacherActivities input:focus-visible,#teacherActivities button:focus-visible{outline-color:#937fd8}
+.viz-panel{background:#faf9fe;border-color:#e5dff2;color:#37304f}
+.viz-control input{accent-color:#7966c9}
+.viz-steps span{border-color:#e6dff1}
+.topic-pill{background:#f0ebfb;color:#6b58c0}
+.topic-line{color:#7360c6}
+.mint{background:#f0ebfb;color:#846cc3}
+.heuristic-sample{background:#f4effb;border-color:#dcd3ee;color:#4f426a}
+.heuristic-sample small{color:#736289}
+.lv-cancel{color:#6b58c0;background:#f0ebfb}
+.lv-line{stroke:#a38bdd}
+.viz-lesson{background:linear-gradient(140deg,#f9f8ff 0%,#f4f0fd 100%)}
+.trainer-feedback.ok{background:#f0ebfb;color:#5d469e}
+.cabinet-link{border-color:#e0d9ef}.cabinet-link:hover{background:#f2edfc}
+/* Сохранить отличимые предупреждения и ошибки, не возвращая зелёные элементы управления. */
+
+.cabinet-link:hover{background:#f2edfc!important}
+.cabinet-link{border-color:#e0d9ef!important}
