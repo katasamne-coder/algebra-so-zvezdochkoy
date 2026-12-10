@@ -44,6 +44,7 @@ window.addEventListener("popstate", function(event) {
   go(state.page, {}, false);
 });
 function go(page,params={},addToHistory=true){
+  if((page==='test'||page==='progress') && window.AlgebraRoles?.getRole()==='teacher')page='class';
   if(page!=='home'&&page!=='class'&&state.grade===null&&!('grade' in params))page='home';
   state.page=page;Object.assign(state,params);
   if(page==='home')state.grade=null;
@@ -55,16 +56,16 @@ if (addToHistory) {
     window.location.href
   );
 }
-  const labels={home:'Главная / Выбор класса',class:`${state.grade} класс / Обзор`,lessons:`${state.grade} класс / Мини-уроки`,practice:`${state.grade} класс / Банк задач`,test:`${state.grade} класс / Моя контрольная`,progress:`${state.grade} класс / Мой прогресс`};
+  const labels={home:'Главная / Выбор класса',class:`${state.grade} класс / Обзор`,lessons:`${state.grade} класс / Мини-уроки`,practice:`${state.grade} класс / Банк задач`,test:`${state.grade} класс / Моя контрольная`,progress:`${state.grade} класс / Мой прогресс`,trainer:`${state.grade} класс / Тренажёр знаний`};
   document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
   $('breadcrumb').textContent=labels[page];
   $('currentGrade').textContent=state.grade===null?'Сначала выбери класс':`${state.grade} класс`;
   document.querySelector('.sidebar').classList.toggle('grade-chosen',state.grade!==null);
-  app.innerHTML=({home:homePage,class:classPage,lessons:lessonsPage,practice:practicePage,test:testPage,progress:progressPage})[page]();
+  app.innerHTML=({home:homePage,class:classPage,lessons:lessonsPage,practice:practicePage,test:testPage,progress:progressPage,trainer:()=>window.Trainer.page()})[page]();
   document.querySelector('.sidebar').classList.remove('open');window.scrollTo(0,0);
 }
-function homePage(){return `<section class="hero grade-hero"><div><p class="eyebrow">ИНТЕРАКТИВНЫЙ ПРАКТИКУМ · 7–9 КЛАССЫ</p><h1>Алгебра <em>нестандартно.</em></h1><p>Учись находить неожиданные способы решения: от понятных мини-уроков до собственной контрольной. Чтобы начать, выбери свой класс.</p></div><div class="hero-visual"><div class="formula">x² + y²<small>ищи идею ✦</small></div></div></section><div class="section-heading"><div><h2>В каком ты классе?</h2><p>Сначала выбираем класс, затем — направление работы.</p></div></div><div class="grade-grid">${[7,8,9].map(g=>`<button class="grade-card" onclick="chooseGrade(${g})"><span class="grade-card-num">${g}</span><span class="grade-card-info"><strong>${g} класс</strong><small>${LESSONS.filter(l=>l.grade===g).length} мини-урока · ${TASKS.filter(t=>t.grade===g).length} задач</small></span><span class="grade-arrow">→</span></button>`).join('')}</div><div class="section-heading"><h2>Как устроен практикум</h2></div><div class="cards"><div class="card"><div class="card-icon rose">01</div><h3>Изучи</h3><p>Рассмотри методы и их применение в темах школьной алгебры.</p></div><div class="card"><div class="card-icon violet">02</div><h3>Применяй</h3><p>Решай задания трёх уровней сложности и получай подсказки.</p></div><div class="card"><div class="card-icon mint">03</div><h3>Проверяй</h3><p>Сгенерируй контрольную работу и оцени свои результаты.</p></div></div>`}
-function classPage(){const g=state.grade;return `<div class="class-intro"><div><p class="eyebrow">ТВОЯ УЧЕБНАЯ ТРАЕКТОРИЯ</p><h1>${g} класс</h1><p class="lead">Выбери, что будешь делать: изучать методы решения, тренироваться на задачах или проверять знания. Все материалы ниже относятся к ${g} классу.</p><button class="back" onclick="go('home')">← Выбрать другой класс</button></div><span class="class-emblem">${g}</span></div><div class="stats-grid"><div class="stat"><strong>${LESSONS.filter(l=>l.grade===g).length}</strong><small>мини-урока</small></div><div class="stat"><strong>${TASKS.filter(t=>t.grade===g).length}</strong><small>задач</small></div><div class="stat"><strong>3</strong><small>уровня сложности</small></div><div class="stat"><strong>${count(g)}</strong><small>решено верно</small></div></div><div class="section-heading"><h2>Чем займёмся?</h2></div><div class="cards route-cards"><div class="card"><div class="card-icon violet">▤</div><h3>Мини-уроки</h3><p>Методы решения и их связь с темами школьной программы. Каждый метод — на конкретном примере.</p><button class="link-btn" onclick="go('lessons',{lessonId:null})">Изучать методы →</button></div><div class="card"><div class="card-icon peach">✎</div><h3>Банк задач</h3><p>Тренировка с фильтром сложности, подсказками и пошаговыми решениями.</p><button class="link-btn" onclick="go('practice',{taskId:null,level:'all',search:''})">Решать задачи →</button></div><div class="card"><div class="card-icon mint">◈</div><h3>Моя контрольная</h3><p>Случайный вариант из банка заданий с выбранными уровнями сложности.</p><button class="link-btn" onclick="go('test')">Собрать контрольную →</button></div><div class="card"><div class="card-icon rose">▥</div><h3>Мой прогресс</h3><p>Узнай, сколько задач решено, и посмотри историю контрольных.</p><button class="link-btn" onclick="go('progress')">Посмотреть результаты →</button></div></div>`}
+function homePage(){return `<section class="hero grade-hero"><div><p class="eyebrow">АЛГЕБРА · 7–9 КЛАССЫ</p><h1>Алгебра со звёздочкой<span class="title-star">✳</span></h1><p>Выбери класс, чтобы начать.</p></div><div class="hero-visual"><div class="abstract-math"><span>∑</span><span>×</span><span>√</span><span>π</span></div></div></section><div class="section-heading"><h2>Выбери класс</h2></div><div class="grade-grid">${[7,8,9].map(g=>`<button class="grade-card" onclick="chooseGrade(${g})"><span class="grade-card-num">${g}</span><span class="grade-card-info"><strong>${g} класс</strong><small>${LESSONS.filter(l=>l.grade===g).length} мини-урока · ${TASKS.filter(t=>t.grade===g).length} задач</small></span><span class="grade-arrow">↗</span></button>`).join('')}</div>`}
+function classPage(){const g=state.grade;return `<div class="class-intro"><div><p class="eyebrow">РАЗДЕЛЫ</p><h1>${g} класс</h1><button class="back" onclick="go('home')">← Другой класс</button></div><span class="class-emblem">${g}</span></div><div class="stats-grid"><div class="stat"><strong>${LESSONS.filter(l=>l.grade===g).length}</strong><small>мини-урока</small></div><div class="stat"><strong>${TASKS.filter(t=>t.grade===g).length}</strong><small>задач</small></div><div class="stat"><strong>3</strong><small>уровня</small></div><div class="stat"><strong>${count(g)}</strong><small>решено</small></div></div><div class="section-heading"><h2>Выбери раздел</h2></div><div class="cards route-cards"><div class="card"><div class="card-icon violet">▣</div><h3>Тренажёр знаний</h3><button class="link-btn" onclick="go('trainer')">Открыть →</button></div><div class="card"><div class="card-icon violet">▤</div><h3>Мини-уроки</h3><button class="link-btn" onclick="go('lessons',{lessonId:null})">Открыть →</button></div><div class="card"><div class="card-icon peach">✎</div><h3>Банк задач</h3><button class="link-btn" onclick="go('practice',{taskId:null,level:'all',search:''})">Открыть →</button></div><div class="card student-route"><div class="card-icon mint">◈</div><h3>Контрольная</h3><button class="link-btn" onclick="go('test')">Открыть →</button></div><div class="card student-route"><div class="card-icon rose">▥</div><h3>Мой прогресс</h3><button class="link-btn" onclick="go('progress')">Открыть →</button></div></div>`}
 function gradeControls(){return `<div class="grade-context"><span class="pill">${state.grade} класс</span><button class="link-btn" onclick="go('class')">← К разделам класса</button></div>`}
 const lessonSession = { id: null, index: 0, answers: {}, checked: {}, hints: {} };
 const LESSON_QUESTIONS = {
@@ -144,7 +145,7 @@ function lessonsPage() {
   const lesson = LESSONS.find(l => l.id === state.lessonId && l.grade === state.grade);
   if (!lesson) return '<p>Урок не найден.</p>';
   if (lessonSession.id !== lesson.id) resetLessonSession(lesson.id);
-  const tips = lesson.level === 1 ? '' : `<details class="lesson-solution lesson-tips"><summary>💡 Как действовать?</summary><p>Это подсказка, а не готовое решение.</p><ol><li>Выдели известные и искомые величины.</li><li>Подумай, как применить метод «${esc(lesson.method)}».</li><li>Выполни необходимые преобразования и проверь вывод.</li></ol></details>`;
+  const tips = [7,8].includes(lesson.grade) ? '' : `<details class="lesson-solution lesson-tips"><summary>💡 Как действовать?</summary><p>Это подсказка, а не готовое решение.</p><ol><li>Выдели известные и искомые величины.</li><li>Подумай, как применить метод «${esc(lesson.method)}».</li><li>Выполни необходимые преобразования и проверь вывод.</li></ol></details>`;
   return `<button class="back" onclick="go('lessons',{lessonId:null})">← Все мини-уроки</button>
     <article class="content-panel interactive-lesson">
       <div class="tags"><span class="pill">${lesson.grade} класс</span><span class="pill level${lesson.level}">${levelName(lesson.level)}</span><span class="pill">${esc(lesson.method)}</span></div>
@@ -162,7 +163,7 @@ function lessonQuestionHTML(lesson) {
   if (i >= list.length) return `<div class="heuristic-sample"><h2>Мини-урок завершён!</h2><p>Все вопросы пройдены. Итог: ${esc(lesson.answerText ?? lesson.answer)}</p><button class="btn secondary" onclick="resetLessonSession('${lesson.id}');refreshLessonQuestion()">Пройти заново</button></div>`;
   const q = list[i], value = lessonSession.answers[i] || '', status = lessonSession.checked[i];
   const editor = q.type === 'number' ? `<label for="lessonQuestionInput">Числовой ответ</label><input class="input math-answer" id="lessonQuestionInput" inputmode="decimal" value="${esc(value)}" oninput="saveLessonQuestion(this.value)" placeholder="Например, 48 или 1/2">
-    <div class="math-keyboard">${['7','8','9','⌫','4','5','6','−','1','2','3','/','0',',','.','C'].map(k=>`<button type="button" class="math-key" onclick="pressLessonKey('${k}')">${k}</button>`).join('')}</div>
+    ${mathKeyboardHTML("lessonQuestionInput")}
     <button type="button" class="btn" onclick="checkLessonQuestion()">Проверить ответ</button>` : `<textarea id="lessonQuestionInput" class="input heuristic-textarea" oninput="saveLessonQuestion(this.value)" placeholder="Запиши свои рассуждения...">${esc(value)}</textarea>
     <button type="button" class="btn" onclick="checkLessonQuestion()">Сравнить с образцом</button>`;
   return `<div class="heuristic-box"><p class="eyebrow">ВОПРОС ${i+1} ИЗ ${list.length}</p><h2>${esc(q.q)}</h2>${editor}
@@ -210,19 +211,36 @@ function moveLessonQuestion(delta) {
   lessonSession.index = Math.max(0,Math.min(max,lessonSession.index+delta));
   refreshLessonQuestion();
 }
-function pressLessonKey(k) {
-  const el = document.getElementById('lessonQuestionInput');
-  if (!el) return;
-  const a = el.selectionStart ?? el.value.length, b = el.selectionEnd ?? el.value.length;
-  if (k==='C') el.value='';
-  else if (k==='⌫') el.setRangeText('',a===b?Math.max(0,a-1):a,b,'end');
-  else el.setRangeText(k,a,b,'end');
-  saveLessonQuestion(el.value);
-  el.focus();
+// Полная математическая клавиатура: числа, выражения, переменные и специальные символы.
+// Сохраняем естественный ввод: символ √ вставляется без автоматически добавленной скобки.
+function mathKeyboardHTML(targetId) {
+  // Клавиатура добровольная: не загромождает экран, пока ученик не попросит её.
+  const keys=['7','8','9','⌫','4','5','6','−','1','2','3','+','0',',','.','×','x','y','a','/','(',')','√','^','|','<','>','='];
+  const markup=keys.map(k=>`<button type="button" class="math-key" aria-label="${k==='⌫'?'Удалить символ':'Вставить '+k}" onclick="pressMathKey('${targetId}','${k}')">${k}</button>`).join('');
+  return `<div class="math-keyboard-wrapper"><button type="button" class="math-keyboard-toggle" aria-expanded="false" onclick="toggleMathKeyboard(this)">⌨ Математическая клавиатура <span aria-hidden="true">▾</span></button><div class="math-keyboard" role="group" aria-label="Математическая клавиатура" hidden>${markup}</div></div>`;
+}
+function toggleMathKeyboard(button){
+  const board=button.nextElementSibling;
+  if(!board)return;
+  board.hidden=!board.hidden;
+  button.setAttribute('aria-expanded',String(!board.hidden));
+  button.innerHTML=board.hidden?'⌨ Математическая клавиатура <span aria-hidden="true">▾</span>':'⌨ Скрыть клавиатуру <span aria-hidden="true">▴</span>';
 }
 
+function pressMathKey(targetId,k) {
+  const el=document.getElementById(targetId);
+  if(!el)return;
+  el.focus();
+  const a=el.selectionStart ?? el.value.length, b=el.selectionEnd ?? el.value.length;
+  if(k==='⌫')el.setRangeText('',a===b?Math.max(0,a-1):a,b,'end');
+  else el.setRangeText(k,a,b,'end');
+  // Тот же обработчик input, что и при обычном вводе с клавиатуры.
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+}
+function pressLessonKey(k){pressMathKey('lessonQuestionInput',k);}
+
 function filteredTasks(){return TASKS.filter(t=>t.grade===state.grade&&(state.level==='all'||t.level===Number(state.level))&&(t.title+' '+t.strategy+' '+t.q).toLowerCase().includes(state.search.toLowerCase()))}
-function practicePage(){if(state.taskId){const t=TASKS.find(x=>x.id===state.taskId);if(!t)return 'Задача не найдена';return `<button class="back" onclick="go('practice',{taskId:null})">← Вернуться в банк задач</button><div class="wide-layout"><article class="content-panel"><div class="tags"><span class="pill">${t.grade} класс</span>${lvl(t)}<span class="pill">${esc(t.strategy)}</span></div><h1>${esc(t.title)}</h1><p class="question">${esc(t.q)}</p><form onsubmit="checkPractice(event,'${t.id}')"><label class="control-label" for="answer">Твой ответ</label><div class="answer-row"><input class="input" id="answer" aria-label="Ответ на задачу" required autocomplete="off" placeholder="Число или дробь: 7/10"><button class="btn">Проверить ответ →</button></div></form><div id="answerFeedback" class="feedback" role="status"></div><hr class="divider"><div class="actions"><button class="btn secondary" id="hintButton" onclick="revealHint()">💡 Получить подсказку</button><button class="btn neutral" onclick="toggleSolution()">${state.solution?'Скрыть решение':'Посмотреть решение'}</button></div><div id="hintArea">${state.hint?`<div class="hint-box"><strong>Подсказка ${state.hint} из ${t.hints.length}</strong><p>${esc(t.hints[state.hint-1])}</p></div>`:''}</div><div id="solutionArea">${state.solution?solutionHtml(t):''}</div></article><aside class="aside-panel"><p class="eyebrow">СТРАТЕГИЯ</p><h3>${esc(t.strategy)}</h3><p>Сначала определи неизвестное и проанализируй условие. Используй подсказки только при необходимости.</p><p class="note">${done(t.id)?'✓ Эта задача уже решена верно.':'○ Задача ещё не отмечена выполненной.'}</p><button class="btn secondary small" onclick="nextTask()">Другая задача →</button></aside></div>`}
+function practicePage(){if(state.taskId){const t=TASKS.find(x=>x.id===state.taskId);if(!t)return 'Задача не найдена';return `<button class="back" onclick="go('practice',{taskId:null})">← Вернуться в банк задач</button><div class="wide-layout"><article class="content-panel"><div class="tags"><span class="pill">${t.grade} класс</span>${lvl(t)}<span class="pill">${esc(t.strategy)}</span></div><h1>${esc(t.title)}</h1><p class="question">${esc(t.q)}</p><form onsubmit="checkPractice(event,'${t.id}')"><label class="control-label" for="answer">Твой ответ</label><div class="answer-row"><input class="input" id="answer" aria-label="Ответ на задачу" required autocomplete="off" placeholder="Число, дробь или выражение"><button class="btn">Проверить ответ →</button></div>${mathKeyboardHTML("answer")}</form><div id="answerFeedback" class="feedback" role="status"></div><hr class="divider"><div class="actions"><button class="btn secondary" id="hintButton" onclick="revealHint()">💡 Получить подсказку</button><button class="btn neutral" onclick="toggleSolution()">${state.solution?'Скрыть решение':'Посмотреть решение'}</button></div><div id="hintArea">${state.hint?`<div class="hint-box"><strong>Подсказка ${state.hint} из ${t.hints.length}</strong><p>${esc(t.hints[state.hint-1])}</p></div>`:''}</div><div id="solutionArea">${state.solution?solutionHtml(t):''}</div></article><aside class="aside-panel"><p class="eyebrow">СТРАТЕГИЯ</p><h3>${esc(t.strategy)}</h3><p>Сначала определи неизвестное и проанализируй условие. Используй подсказки только при необходимости.</p><p class="note">${done(t.id)?'✓ Эта задача уже решена верно.':'○ Задача ещё не отмечена выполненной.'}</p><button class="btn secondary small" onclick="nextTask()">Другая задача →</button></aside></div>`}
 const arr=filteredTasks();return `<div class="page-heading"><p class="eyebrow">ШАГ 02 · ПРОБУЕМ САМИ</p><h1>Банк задач</h1><p class="lead">Выбери сложность. Каждую задачу можно решать в своём темпе, используя подсказки и разобранные решения.</p></div><div class="controls">${gradeControls("state.grade=Number(this.value);state.taskId=null;go('practice')")}<div class="field"><label for="levelSelect">Уровень сложности</label><select class="select" id="levelSelect" onchange="state.level=this.value;go('practice')"><option value="all">Все уровни</option>${[1,2,3].map(l=>`<option value="${l}" ${state.level==l?'selected':''}>${levelName(l)}</option>`).join('')}</select></div><div class="field" style="flex:1.6"><label for="searchInput">Поиск по задачам</label><input class="input" id="searchInput" value="${esc(state.search)}" oninput="state.search=this.value;renderTaskList()" placeholder="Название, метод или условие"></div></div><p class="muted" id="taskTotal">Найдено задач: ${arr.length}</p><div class="task-grid" id="taskGrid">${renderTaskCards(arr)}</div>`}
 function renderTaskCards(arr){return arr.length?arr.map((t,i)=>`<button class="task-card" onclick="openTask('${t.id}')"><span class="task-no">${done(t.id)?'✓':String(i+1).padStart(2,'0')}</span><span><strong>${esc(t.title)}</strong><small>${esc(t.strategy)} · ${t.grade} класс</small><span class="tags">${lvl(t)}${done(t.id)?'<span class="pill level1">Решено</span>':''}</span></span></button>`).join(''):'<div class="empty">По выбранным условиям задач нет. Измени фильтры.</div>'}
 function renderTaskList(){const arr=filteredTasks();$('taskTotal').textContent='Найдено задач: '+arr.length;$('taskGrid').innerHTML=renderTaskCards(arr)}

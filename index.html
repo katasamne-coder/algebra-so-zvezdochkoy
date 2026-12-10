@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Алгебра со звёздочкой — интерактивные мини-уроки, банк задач и конструктор контрольных работ для 7–9 классов.">
-<title>Алгебра со звёздочкой ✦ Учись мыслить нестандартно</title>
+<title>Алгебра со звёздочкой</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="visualization_full.css">
 <link rel="stylesheet" href="test_security.css">
 <link rel="stylesheet" href="teacher_builder.css">
 <link rel="stylesheet" href="teacher_assessments.css">
 <link rel="stylesheet" href="auth.css">
+<link rel="stylesheet" href="trainer.css">
+<link rel="stylesheet" href="redesign_v14.css">
 <style>.cabinet-link{display:block;margin:10px 0;padding:10px 14px;border:1px solid #cdd7de;border-radius:10px;color:inherit;text-decoration:none;font-weight:600}.cabinet-link:hover{background:#e8f1ed}</style>
 <style>.public-demo-note{padding:10px 14px;border:1px solid #d6e0e6;border-radius:12px;margin:12px 0;font-size:12px;line-height:1.4}.public-demo-note strong{display:block;margin-bottom:4px}</style>
 </head>
@@ -17,23 +19,21 @@
 <div class="shell">
 <aside class="sidebar" aria-label="Навигация">
   <a href="#home" class="brand" data-page="home"><span class="brand-mark">∑</span><span>алгебра<span class="brand-accent">.</span><small>со звёздочкой ✦</small></span></a>
-  <p class="nav-label">ОБРАЗОВАТЕЛЬНАЯ ПЛАТФОРМА</p><div class="chosen-grade"><span id="currentGrade">Сначала выбери класс</span><button onclick="go('home')">Сменить</button></div>
-  
-  <div class="public-demo-note"><strong>Демонстрационная версия</strong>Уроки и задачи доступны без регистрации. Вход и регистрация подключены к Supabase. Учебный прогресс пока хранится только в этом браузере; закрытые контрольные и синхронизация ещё не подключены.</div>
+  <div class="chosen-grade"><span id="currentGrade">Сначала выбери класс</span><button onclick="go('home')">Сменить</button></div>
   <nav class="nav" id="nav">
     <button data-page="home" class="nav-button active"><span>⌂</span> Выбор класса</button><button data-page="class" class="nav-button class-only"><span>▦</span> Разделы класса</button>
     <button data-page="lessons" class="nav-button class-only"><span>▤</span> Мини-уроки</button>
     <button data-page="practice" class="nav-button class-only"><span>✎</span> Банк задач</button>
-    <button data-page="test" class="nav-button class-only"><span>◈</span> Моя контрольная</button>
-    <button data-page="progress" class="nav-button class-only"><span>▥</span> Мой прогресс</button>
+    <button data-page="trainer" class="nav-button class-only"><span>▣</span> Тренажёр знаний</button>
+    <button data-page="test" class="nav-button class-only student-nav"><span>◈</span> Моя контрольная</button>
+    <button data-page="progress" class="nav-button class-only student-nav"><span>▥</span> Мой прогресс</button>
   </nav>
-  <div class="sidebar-bottom"><span class="sidebar-icon">✦</span><strong>Математика — это поиск решений</strong><p>Не заучивай алгоритм. Пойми идею и попробуй сам.</p></div>
-  <p class="sidebar-foot">Учебный проект · 7–9 классы</p>
+  
 </aside>
 <div class="main-area">
-  <header class="topbar"><button class="mobile-menu" id="menuButton" aria-label="Открыть меню">☰</button><div class="topbar-breadcrumb" id="breadcrumb">Главная / Обзор</div><span class="topbar-pill">✦ Учимся мыслить нестандартно</span></header>
+  <header class="topbar"><button class="mobile-menu" id="menuButton" aria-label="Открыть меню">☰</button><div class="topbar-breadcrumb" id="breadcrumb">Главная / Обзор</div><span class="topbar-pill">7–9 классы</span></header>
   <main id="app" tabindex="-1"></main>
-  <footer>Алгебра со звёздочкой · интерактивный образовательный ресурс <span>Разработано для изучения нестандартных задач в 7–9 классах</span></footer>
+  <footer>Алгебра со звёздочкой</footer>
 </div>
 </div>
 <script src="data.js"></script>
@@ -41,6 +41,8 @@
 <script src="script.js"></script>
 <script src="bank_45_runtime.js"></script>
 <script src="visualization_full.js"></script>
+<link rel="stylesheet" href="lesson_visuals_v8.css">
+<script src="lesson_visuals_v8.js"></script>
 <script src="test_security.js"></script>
 <script src="teacher_builder.js"></script>
 <script src="teacher_assessments.js"></script>
@@ -49,5 +51,11 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase_config.js"></script>
 <script src="auth.js"></script>
+<script src="content_2027.js"></script>
+<script src="content_grade8.js"></script>
+<script src="content_bank8.js"></script>
+<script src="content_grade9.js"></script>
+<script src="content_bank9.js"></script>
+<script src="trainer.js"></script>
 </body>
 </html>

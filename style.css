@@ -36,3 +36,19 @@
 .heuristic-navigation button:disabled{opacity:.45;cursor:not-allowed}
 .lesson-tips{margin:24px 0}
 @media(max-width:600px){.heuristic-box{padding:16px}.heuristic-navigation{flex-wrap:wrap}}
+
+/* Математическая клавиатура: полная версия, без C и отдельной кнопки x² */
+.math-keyboard{grid-template-columns:repeat(7,minmax(0,1fr));max-width:570px;gap:6px;margin:12px 0 16px}
+.math-key{padding:10px 2px;font-size:17px;min-height:43px;touch-action:manipulation}
+.math-key:focus-visible{outline:2px solid #6655e7;outline-offset:1px}
+@media(max-width:570px){.math-keyboard{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.math-key{font-size:15px;min-height:38px;padding:7px 1px}}
+
+/* Версия 7: компактная математическая клавиатура по запросу */
+.math-keyboard-wrapper { margin: 8px 0 16px; }
+.math-keyboard-toggle { display:inline-flex; align-items:center; gap:9px; background:#fff; color:#5146a3; border:1px solid #dcd7ff; border-radius:10px; padding:9px 13px; font:inherit; font-size:14px; cursor:pointer; }
+.math-keyboard-toggle:hover { background:#f4f1ff; }
+.math-keyboard-toggle:focus-visible { outline:2px solid #6655e7; outline-offset:2px; }
+.math-keyboard-wrapper .math-keyboard { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:330px; gap:6px; margin:9px 0 0; }
+.math-keyboard-wrapper .math-keyboard[hidden] { display:none !important; }
+.math-keyboard-wrapper .math-key { font-size:17px; min-height:40px; padding:8px 3px; }
+@media (max-width:570px) { .math-keyboard-wrapper .math-keyboard { grid-template-columns:repeat(4,minmax(0,1fr)); } }

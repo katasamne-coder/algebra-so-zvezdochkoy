@@ -24,3 +24,27 @@
 .algebra-auth-list{padding-left:20px;line-height:1.7;overflow-wrap:anywhere}
 .algebra-auth-tag{display:inline-block;background:#e8f4eb;border-radius:6px;padding:3px 8px;font-size:12px}
 @media(max-width:700px){#algebra-auth-button{margin-left:4px;font-size:12px;padding:7px}.algebra-auth-panel{padding:16px}.algebra-auth-head h2{font-size:20px}}
+
+/* Вход обязателен: основной сайт невидим до получения профиля. */
+body.algebra-gate-open .shell{visibility:hidden;pointer-events:none}
+body.algebra-gate-open #algebra-auth-overlay{visibility:visible;pointer-events:auto}
+body.algebra-gate-open #algebra-auth-overlay.open{background:#f6f5fb}
+body.algebra-gate-open .algebra-auth-panel{box-shadow:0 12px 55px #4e3b7920;border:1px solid #e8e1f4}
+.algebra-role-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.algebra-role-choice{min-height:110px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;font-size:19px}
+.algebra-role-details{font-size:12px;font-weight:400;line-height:1.4}
+.algebra-role-back{margin:0 0 15px!important}
+#teacherBuilderNav[hidden],#teacherActivitiesNav[hidden],.student-nav[hidden]{display:none!important}
+@media(max-width:500px){.algebra-role-grid{grid-template-columns:1fr}.algebra-role-choice{min-height:88px}}
+
+body:not([data-account-role=teacher]) #teacherBuilderNav,body:not([data-account-role=teacher]) #teacherActivitiesNav{display:none!important}
+
+body[data-account-role=teacher] .student-route{display:none!important}
+
+/* Смена пароля в личном кабинете */
+.algebra-password-field{display:flex;align-items:end;gap:8px;min-width:0}
+.algebra-password-field label{min-width:0;flex:1}
+.algebra-password-field input{width:100%}
+.algebra-password-toggle{flex:0 0 auto;white-space:nowrap;margin-bottom:0}
+.algebra-password-change-form{margin-top:12px}
+@media(max-width:480px){.algebra-password-field{align-items:stretch;flex-direction:column}.algebra-password-toggle{align-self:flex-end}}

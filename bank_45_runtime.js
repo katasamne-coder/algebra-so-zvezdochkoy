@@ -78,7 +78,7 @@
   const oldPracticePage=practicePage;
   practicePage=function(){
     return oldPracticePage().replace(/Посмотреть решение/g,'Показать ответ')
-      .replace(/подсказками и разобранными решениями/g,'одной подсказкой и проверкой ответа');
+      .replace(/подсказками и разобранными решениями/g,'тремя подсказками и проверкой ответа');
   };
   finishTest=function(event){
     event.preventDefault();

@@ -1,0 +1,28 @@
+/* Визуальный язык исследовательских мини-уроков */
+.viz-lesson {background:linear-gradient(140deg,#f9f8ff 0%,#f2faf8 100%);border-color:#d8d5f3;color:#26354b}
+#lesson-viz-graphic{margin:18px 0 8px;display:grid;gap:14px}
+.lv-title{font-weight:750;font-size:1.04rem;text-align:center;color:#353055}
+.lv-pair,.lv-numberline{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px}
+.lv-chip{min-width:105px;flex:1 1 105px;max-width:230px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;border:1px solid #dcdff0;border-radius:13px;padding:12px 10px;text-align:center;gap:4px}
+.lv-chip strong{font-size:clamp(1rem,2.4vw,1.42rem);color:#403d79;overflow-wrap:anywhere}
+.lv-chip span{font-size:.77rem;color:#637088}
+.lv-formula{padding:13px 15px;border-radius:13px;background:#fff;border:1px solid #dee2f0;text-align:center;font-size:clamp(.94rem,2vw,1.18rem);line-height:1.7;overflow-x:auto}
+.lv-formula strong{color:#6654b9}
+.lv-frac{display:inline-flex;flex-direction:column;vertical-align:middle;line-height:1.4;margin-right:8px;white-space:nowrap}
+.lv-frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 6px 3px}
+.lv-frac>span:last-child{padding:3px 6px 0}
+.lv-note{font-size:.9rem;line-height:1.55;color:#5a6278;margin:0;text-align:center}
+.lv-graph{max-width:650px!important;width:100%;margin:0 auto;background:#fff;border:1px solid #e4e6f4;border-radius:12px}
+.lv-grid{stroke:#e9e9f2;stroke-width:1}.lv-axis{stroke:#8293ac;stroke-width:1.6}.lv-tick{fill:#738098;font-size:11px}
+.lv-curve{fill:none;stroke-width:3}.lv-curve-0{stroke:#4b94bf}.lv-curve-1{stroke:#a06acc}.lv-curve-2{stroke:#e0a056}
+.lv-guide{stroke:#ef997e;stroke-width:2;stroke-dasharray:6 5}.lv-line{stroke:#5ab7a3;stroke-width:2}
+.lv-dot{fill:#ea775d;stroke:white;stroke-width:2}.lv-label{fill:#795c7c;font-size:12px;font-weight:650}
+.lv-digits{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;align-items:center}
+.lv-digit{background:#e8e4ff;border:2px solid #b2a7ec;border-radius:13px;min-width:74px;padding:10px;text-align:center;display:grid;gap:2px}
+.lv-digit b{font-size:2rem;color:#453992}.lv-digit small{font-size:.73rem;color:#605d81}.lv-swap{font-size:1.8rem;color:#9583d1;margin:0 8px}
+.lv-illustration{max-width:510px!important;background:transparent!important;max-height:270px}
+.lv-sum{display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:wrap;background:#fff;padding:18px 8px;border-radius:13px;border:1px solid #dcdff0}
+.lv-sumitem{padding:8px 10px;border-radius:8px;background:#e8f4ff;font-size:.92rem;white-space:nowrap}.lv-minus{color:#a071aa}.lv-plus{color:#737b8c}
+.lv-cancel{text-align:center;color:#268b76;font-weight:650;background:#e7f8ef;border-radius:9px;padding:10px}
+@media(max-width:520px){.lv-digit{min-width:55px;padding:7px}.lv-digit b{font-size:1.5rem}.lv-chip{min-width:85px}.lv-formula{font-size:.88rem}}
+@media(prefers-color-scheme:dark){.viz-lesson{background:#20243b;color:#e8e8f4;border-color:#494773}.lv-chip,.lv-formula,.lv-sum{background:#282e42;border-color:#4b506a}.lv-chip strong,.lv-title{color:#dad2ff}.lv-chip span,.lv-note{color:#b6bfd5}.lv-digit{background:#3c355c}.lv-digit b{color:#e2d7ff}.lv-graph{background:#282e42}.lv-tick,.lv-label{fill:#cad0e2}.lv-grid{stroke:#3e455d}}

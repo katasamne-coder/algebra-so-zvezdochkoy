@@ -35,12 +35,13 @@
  function persist(){try{localStorage.setItem(KEY,JSON.stringify(store));return true;}catch(e){alert('Не удалось сохранить: хранилище браузера переполнено. Уменьши изображение или экспортируй задания.');return false}}
  function teacherNav(){
    const nav=el('nav');if(!nav||el('teacherBuilderNav'))return;
-   const b=document.createElement('button');b.type='button';b.id='teacherBuilderNav';b.className='nav-button';b.innerHTML='<span>▣</span> Мои задания <small style="font-weight:400">(демо учителя)</small>';
+   const b=document.createElement('button');b.type='button';b.id='teacherBuilderNav';b.className='nav-button';b.innerHTML='<span>▣</span> Мои задания';
    b.addEventListener('click',()=>openBuilder('library'));
    nav.appendChild(b);
    nav.querySelectorAll('[data-page]').forEach(x=>x.addEventListener('click',()=>b.classList.remove('active')));
  }
  function openBuilder(which='library'){
+   if(!window.AlgebraRoles?.canTeach()){alert('Этот раздел доступен только учителю.');return;}
    if(typeof state!=='undefined' && state.test?.status==='running'){
      alert('Сначала завершите текущую контрольную.');return;
    }
@@ -48,13 +49,13 @@
    const app=el('app');if(!app)return;
    document.querySelectorAll('[data-page]').forEach(x=>x.classList.remove('active'));
    el('teacherBuilderNav')?.classList.add('active');
-   if(el('breadcrumb'))el('breadcrumb').textContent='Кабинет учителя / Мои задания (демо)';
+   if(el('breadcrumb'))el('breadcrumb').textContent='Кабинет учителя / Мои задания';
    app.innerHTML='<section id="teacherBuilder"></section>';
    render();
    document.querySelector('.sidebar')?.classList.remove('open');
    window.scrollTo(0,0);
  }
- function top(){return `<div class="tb-top"><div><p class="eyebrow">ПРОТОТИП КАБИНЕТА УЧИТЕЛЯ</p><h1>Мои задания</h1><p class="tb-note">Авторские задания сохраняются только в этом браузере. Вход учителя, назначение работ и серверная проверка будут добавлены позже.</p></div><div class="tb-stack"><button class="tb-btn" data-do="export">↓ Экспорт JSON</button><button class="tb-btn" data-do="import">↑ Импорт JSON</button><input id="tbImport" class="tb-hidden" type="file" accept=".json,application/json"></div></div><div class="tb-tabs"><button class="tb-btn ${view==='library'?'primary':''}" data-do="library">Моя библиотека · ${store.length}</button><button class="tb-btn ${view==='editor'?'primary':''}" data-do="new">+ Создать задание</button></div><div id="tbNotice" role="status" aria-live="polite"></div>`}
+ function top(){return `<div class="tb-top"><div><h1>Мои задания</h1><p class="tb-note">Задания сохраняются в этом браузере. Для переноса используйте экспорт JSON.</p></div><div class="tb-stack"><button class="tb-btn" data-do="export">↓ Экспорт JSON</button><button class="tb-btn" data-do="import">↑ Импорт JSON</button><input id="tbImport" class="tb-hidden" type="file" accept=".json,application/json"></div></div><div class="tb-tabs"><button class="tb-btn ${view==='library'?'primary':''}" data-do="library">Моя библиотека · ${store.length}</button><button class="tb-btn ${view==='editor'?'primary':''}" data-do="new">+ Создать задание</button></div><div id="tbNotice" role="status" aria-live="polite"></div>`}
  function render(){const root=el('teacherBuilder');if(!root)return;root.innerHTML=top()+(view==='editor'?editor():library());bind();}
  function library(){
   return `<div class="tb-panel"><h2>Библиотека авторских заданий</h2><p class="tb-note">Эти задания не добавляются в общие 45 задач и пока не участвуют в контрольных или соревнованиях. Они готовы для будущего подключения.</p>${store.length?store.map(x=>`<div class="tb-item"><div><strong>${esc(x.title)}</strong><span class="tb-note">${esc(x.grade)} класс · ${esc(x.topic||'Без темы')} · ${['','Базовый','Средний','Повышенный'][Number(x.level)]} · ${esc(x.type)}</span></div><div class="tb-stack"><button class="tb-btn" data-do="preview" data-id="${esc(x.id)}">Посмотреть</button><button class="tb-btn" data-do="edit" data-id="${esc(x.id)}">Изменить</button><button class="tb-btn" data-do="copy" data-id="${esc(x.id)}">Копия</button><button class="tb-btn" data-do="delete" data-id="${esc(x.id)}">Удалить</button></div></div>`).join(''):'<p class="tb-note">Пока нет авторских заданий. Нажми «Создать задание».</p>'}</div><div id="tbLibraryPreview"></div>`;
@@ -139,7 +140,7 @@
    if(!holder)return;
    holder.innerHTML=`<div class="tb-preview"><div class="tb-stack"><span class="tb-pill">${esc(t.grade)} класс</span><span class="tb-pill">${['','Базовый','Средний','Повышенный'][Number(t.level)]}</span><span class="tb-pill">${esc(t.points||1)} балл(ов)</span></div><h2>${esc(t.title)}</h2><p style="white-space:pre-wrap">${esc(t.question)}</p>
    <div id="tbVisualEarly">${t.visual!=='none'&&t.timing==='before'?buildViz(t):''}</div>
-   <div class="tb-field"><label>Ответ ученика (демонстрация)</label>${t.type==='choice'?`<select disabled>${options([['','Выберите вариант'],...t.choices.split('\n').map(s=>[s,s])],'')}</select>`:t.type==='text'?'<textarea disabled placeholder="Развёрнутый ответ"></textarea>':t.type==='graph'?'<p class="tb-help">Здесь ученик построит график; проверяет учитель.</p>':'<input disabled placeholder="Введите ответ">'}</div>
+   <div class="tb-field"><label>Пример ответа ученика</label>${t.type==='choice'?`<select disabled>${options([['','Выберите вариант'],...t.choices.split('\n').map(s=>[s,s])],'')}</select>`:t.type==='text'?'<textarea disabled placeholder="Развёрнутый ответ"></textarea>':t.type==='graph'?'<p class="tb-help">Здесь ученик построит график; проверяет учитель.</p>':'<input disabled placeholder="Введите ответ">'}</div>
    ${t.visual!=='none'&&t.timing!=='before'?'<button class="tb-btn" type="button" data-do="show-after">Показать материал (имитация завершённой работы)</button><div id="tbVisualAfter"></div>':''}
    <p class="tb-help">Это предпросмотр для учителя. Эталонный ответ и критерии намеренно не показываются в карточке ученика.</p></div>`;
    holder.querySelector('[data-do="show-after"]')?.addEventListener('click',()=>{el('tbVisualAfter').innerHTML=buildViz(t);attachVizActions(el('tbVisualAfter'));});

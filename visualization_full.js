@@ -93,6 +93,11 @@
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Координатная или числовая прямая">${axes}${ticks}${plot}${lab}</svg>`;
   }
   function bankBox(id) {
+    const task=TASKS.find(t=>t.id===id);
+    if(task && [7,9].includes(task.grade)){
+      return `<section class="viz-panel" id="viz-panel"><h3>Проверь ход решения: ${E(task.title)}</h3><div class="viz-steps">${(task.steps||[]).map(s=>`<span>${E(s)}</span>`).join('')}</div><p class="viz-note">Этот разбор появляется только после верного ответа.</p></section>`;
+    }
+
     const [title,explain,kind]=descriptions[id];
     const inter=interactiveIds.has(id);
     const initial=id==='9.3.4'?5:id==='8.3.4'?6:2;
@@ -100,6 +105,21 @@
     return `<section class="viz-panel" id="viz-panel"><h3>Визуальное объяснение: ${E(title)}</h3><p>${E(explain)}</p><div id="viz-graphic">${diagram(id,kind)}</div>${control}${inter?'<p class="viz-note">После решения можно менять параметр и наблюдать изменения. Это исследование не влияет на оценку.</p>':''}</section>`;
   }
   function lessonBox(lessonId) {
+    if(['L1','L2','L3','L4','L5','L6','L7','L8','L9'].includes(lessonId)) {
+      const config={
+        L1:['Проверь число и его перевёрнутую запись','Число',10,99,47],
+        L2:['Соседние числа вокруг выбранного года','Центральное число',2020,2035,2027],
+        L3:['Как изменяется значение квадратного выражения','Значение x',-2,8,3],
+        L4:['Как сумма кубов зависит от суммы корней','Сумма корней',4,10,7],
+        L5:['Проверка скрытого квадрата','Значение t',1,6,2],
+        L6:['Значение a + 1/a','Положительное число a',1,12,1],
+        L7:['Расположение корней уравнения','Параметр a',-1,5,2],
+        L8:['Пересечения окружности и графика модуля','Параметр a',-6,5,-3],
+        L9:['Сокращение слагаемых суммы','Число слагаемых',1,99,10]
+      }[lessonId];
+      const [title,label,min,max,init]=config;
+      return `<section class="viz-panel viz-lesson" id="lesson-viz"><h3>Математическая лаборатория · ${E(title)}</h3><div id="lesson-viz-graphic"></div><label class="viz-control">${E(label)} <input type="range" id="lesson-viz-slider" min="${min}" max="${max}" step="1" value="${init}" oninput="window.AlgebraViz.updateLesson('${lessonId}',this.value)"><output id="lesson-viz-value">${init}</output></label><p class="viz-note">Исследование доступно после завершения вопросов.</p></section>`;
+    }
     const data={
       L1:['Сравнение времени на равных участках','Выбери расстояние от A до B. Сравни время движения туда и обратно. Среднюю скорость найди самостоятельно.','distance',120],
       L2:['Доказательство делимости','Проверь числовой пример, а затем докажи утверждение преобразованием выражения для любого натурального n.','divisibility',2],
@@ -117,15 +137,18 @@
   function lessonDrawing(id,value){
     const v=Number(value);let html='';
     switch(id){
-      case 'L1':html=`<div class="viz-steps"><span>A → B: ${v} км, ${Number((v/60).toFixed(2))} ч</span><span>B → A: ${v} км, ${Number((v/40).toFixed(2))} ч</span><span>Общий путь: ${2*v} км</span></div>`;break;
-      case 'L2':html=`<div class="viz-steps"><span>n = ${v}</span><span>(n+5)²−(n−3)² = ${(v+5)**2-(v-3)**2}</span><span>Остаток при делении на 16: ${((v+5)**2-(v-3)**2)%16}</span></div>`;break;
-      case 'L3': {const a=v, lhs=a*a-4,rhs=a+2;html=`<div class="viz-steps"><span>a = ${a}</span><span>Коэффициент: a²−4 = ${lhs}</span><span>Правая часть: a+2 = ${rhs}</span><span>Определи число решений</span></div>`;break;}
-      case 'L4':html=`<div class="viz-steps"><span>a = ${v}</span><span>b = ${Math.max(1,7-v)}</span><span>a+b = ${v+Math.max(1,7-v)}</span><span>2√(ab) = 2√${v*Math.max(1,7-v)}</span></div>`;break;
-      case 'L5':html=`<div class="viz-steps"><span>x₁ = ${v}</span><span>x₂ = ${5-v}</span><span>Сумма = 5</span><span>Произведение = ${v*(5-v)}</span><span>Сумма квадратов = ${v*v+(5-v)*(5-v)}</span></div>`;break;
-      case 'L6':html=`${graph('L6','hole',v)}<div class="viz-steps"><span>y = ${v}</span><span>Уравнение пересечения: x = ${v}</span><span>${v===4?'Точка (4;4) исключена: пересечений нет':'Одна точка пересечения'}</span></div>`;break;
-      case 'L7':html=`<div class="viz-steps"><span>День 1: 10 км</span><span>День 2: ${10+v} км</span><span>День 7: ${10+6*v} км</span><span>Общая длина: ${70+21*v} км</span></div>`;break;
-      case 'L8':html=`${graph('9.2.3','parabola',null)}<div class="viz-steps"><span>x = ${v}</span><span>|x²−5x| = ${Math.abs(v*v-5*v)}</span><span>${Math.abs(v*v-5*v)<6?'Неравенство выполняется':'Неравенство не выполняется'}</span></div>`;break;
-      case 'L9':html=`${graph('9.3.4','roots',v)}<div class="viz-steps"><span>a−1 = ${v-1}</span><span>a+1 = ${v+1}</span><span>${v-1>3?'Оба корня правее 3':'Не оба корня правее 3'}</span></div>`;break;
+      case 'L1': {
+        const a=Math.floor(v/10),b=v%10,sm=a+b,rev=10*b+a;
+        html=`<div class="viz-steps"><span>Исходное: ${v}; после перестановки: ${rev}</span><span>Сумма цифр: ${sm}</span><span>Первое деление: частное ${Math.floor(v/sm)}, остаток ${v%sm}</span><span>Второе деление: частное ${Math.floor(rev/sm)}, остаток ${rev%sm}</span><span>${Math.floor(v/sm)===4&&v%sm===3&&Math.floor(rev/sm)===6&&rev%sm===8?'Все условия выполнены':'Попробуй другое число'}</span></div>`;break;
+      }
+      case 'L2':html=`<div class="viz-steps"><span>Центральное число: ${v}</span><span>Соседние числа: ${v-1} и ${v+1}</span><span>Числитель: 6·${v}²</span><span>Знаменатель: ${v}²</span><span>Результат: 6</span></div>`;break;
+      case 'L3':html=`<div class="viz-steps"><span>x = ${v}</span><span>x² − 6x + 11 = ${v*v-6*v+11}</span><span>То же выражение: (x − 3)² + 2 = ${(v-3)**2+2}</span><span>${v===3?'Минимум достигнут':'Можно ли получить значение меньше?'}</span></div>`;break;
+      case 'L4':html=`<div class="viz-steps"><span>Сумма корней: ${v}</span><span>Произведение корней: 3 (постоянное)</span><span>Сумма кубов: ${v}³ − 3·3·${v} = ${v**3-9*v}</span><span>${v===7?'Для нашего уравнения получается 280.':'Исследуй, как меняется выражение.'}</span></div>`;break;
+      case 'L5':html=`<div class="viz-steps"><span>Попробуй квадрат суммы (${v} + √3)²</span><span>Квадраты слагаемых дают ${v*v}+3=${v*v+3}</span><span>Удвоенное произведение даёт ${2*v}√3</span><span>${v===2?'Совпадает с 7+4√3!':'Сравни коэффициенты с исходным подкоренным выражением.'}</span></div>`;break;
+      case 'L6':html=`<div class="viz-steps"><span>a = ${v}</span><span>a + 1/a = ${(v+1/v).toFixed(3).replace(/\.000$/,'')}</span><span>(a−1)²/a = ${(((v-1)**2)/v).toFixed(3)}</span><span>${v===1?'Достигается равенство':'Выражение больше 2'}</span></div>`;break;
+      case 'L7':{const D=4*(v-2)*(v+1);const roots=D>=0?[(2*v-Math.sqrt(D))/2,(2*v+Math.sqrt(D))/2]:[];html=`<div class="viz-steps"><span>Параметр a = ${v}; дискриминант D = ${D}</span><span>${roots.length?'Корни: '+roots.map(x=>x.toFixed(3)).join(' и '):'Действительных корней нет'}</span><span>${roots.length&&roots.every(x=>x>1)?'Оба корня больше 1':'Условие «оба корня > 1» не выполняется'}</span></div>`;break;}
+      case 'L8':{const eps=1e-8, bound=-3*Math.SQRT2;const count=v<bound-eps?0:Math.abs(v-bound)<eps?2:v<-3-eps?4:Math.abs(v+3)<eps?3:v<3-eps?2:Math.abs(v-3)<eps?1:0;html=`<div class="viz-steps"><span>Вершина V-образного графика: (0; ${v})</span><span>Радиус окружности: 3</span><span>Количество общих точек: ${count}</span><span>Особые положения: −3√2, −3, 3</span></div>`;break;}
+      case 'L9':html=`<div class="viz-steps"><span>Число слагаемых: ${v}</span><span>Первое: 1/(1·2) = 1 − 1/2</span><span>Последнее: 1/(${v}·${v+1}) = 1/${v} − 1/${v+1}</span><span>Промежуточные дроби сокращаются</span><span>Сумма: 1 − 1/${v+1} = ${v}/${v+1}</span></div>`;break;
     }return html;
   }
   const API={
@@ -196,36 +219,8 @@
       return result;
     };
   }
-  if(typeof checkPractice==='function'){
-    const check=checkPractice;
-    checkPractice=function(event,id){
-      const result=check.apply(this,arguments);
-      const task=TASKS.find(t=>t.id===id), inp=$id('answer'),feedback=$id('answerFeedback');
-      if(!task||!inp||!feedback||!window.checkBankAnswer)return result;
-      const correct=window.checkBankAnswer(task,inp.value);
-      const prev=$id('viz-reveal');if(prev)prev.remove();
-      if(correct&&descriptions[id]){
-        const bottom=$id('solutionArea')||$id('hintArea')||feedback;
-        bottom.insertAdjacentHTML('afterend',`<section class="viz-reveal" id="viz-reveal" aria-label="Дополнительное исследование после правильного ответа"><button type="button" class="btn secondary" aria-expanded="false" aria-controls="viz-reveal-body" id="viz-reveal-button" onclick="window.AlgebraViz.toggleBank('${id}')">🔎 Исследовать задачу после решения</button><div id="viz-reveal-body" hidden></div></section>`);
-      }
-      return result;
-    };
-  }
-  API.toggleBank=function(id){const el=$id('viz-reveal-body');if(!el||!descriptions[id])return;el.hidden=!el.hidden;
-    const button=$id('viz-reveal-button');
-    if(button){button.setAttribute('aria-expanded',String(!el.hidden));button.textContent=el.hidden?'🔎 Исследовать задачу после решения':'Скрыть визуальное объяснение';}
-    if(!el.hidden){el.innerHTML=bankBox(id); const slider=el.querySelector('input[type=range]');if(slider){API.updateBank(id,slider.value);}}};
-  if(typeof practicePage==='function'){
-    const originalPracticePage=practicePage;
-    practicePage=function(){let html=originalPracticePage.apply(this,arguments);
-      if(state.taskId&&TASKS.some(t=>t.id===state.taskId)){
-        html=html.replace(/<button class="btn neutral" onclick="toggleSolution\(\)">[\s\S]*?<\/button>/g,'');
-        html=html.replace(/<div id="solutionArea">[\s\S]*?<\/div>/g,'<div id="solutionArea"></div>');
-      }
-      return html;
-    };
-  }
-  if(typeof toggleSolution==='function')toggleSolution=function(){return;};
+  // В банке визуальные модели отключены по выбору пользователя.
+  // Интерактивные модели мини-уроков продолжают работать через addLessonPanel().
   if(typeof testResults==='function'){
     const testOld=testResults;
     testResults=function(){const html=testOld.apply(this,arguments);
