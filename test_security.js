@@ -76,6 +76,7 @@
     if(!session || !state.test)return;
     const report={date:new Date().toISOString(),grade:state.test.grade,taskCount:state.test.items.length,correct:state.test.correct??null,mode:session.mode,events:session.events.slice(),reason};
     reports.unshift(report);reports=reports.slice(0,30);persistReports();
+    if(window.AlgebraStudentResults)window.AlgebraStudentResults.send(report);
   }
   const originalFinish=finishTest;
   function commitFinish(e,reason){
@@ -145,7 +146,7 @@
     const html=originalResults();
     if(!session)return html;
     const reason=session.reason==='strict'?'Контрольная досрочно завершена после выхода со страницы.':session.reason==='time'?'Время выполнения истекло.':'Контрольная завершена.';
-    const record=`<section class="exam-summary"><h3>Журнал выполнения</h3><p>${escapeHtml(reason)} Событий: ${session.events.length}. Это не доказательство списывания.</p></section>`;
+    const record=`<section class="exam-summary"><h3>Журнал выполнения</h3><p>${escapeHtml(reason)} Событий: ${session.events.length}. Это не доказательство списывания.</p><p id="algebra-sync-status" role="status">${window.AlgebraStudentResults?.lastStatus||'Проверяем отправку результата учителю…'}</p></section>`;
     return html.replace('<div class="wide-layout">',record+'<div class="wide-layout">');
   };
   const originalCancel=cancelTest;
