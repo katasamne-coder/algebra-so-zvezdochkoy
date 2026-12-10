@@ -265,11 +265,21 @@
     }
   }
   async function studentClasses(where){
-    const {data,error}=await client.from('class_members').select('class_id,joined_at').order('joined_at',{ascending:false});
-    if(error){add(where,'p','algebra-auth-small','Не удалось получить участие: '+error.message);return;}
-    if(!data.length){add(where,'p','algebra-auth-small','Ты пока не присоединилась ни к одному классу.');return;}
+    // RPC возвращает названия только тех классов, куда вступил текущий ученик.
+    const {data,error}=await client.rpc('algebra_my_classes');
+    if(error){
+      add(where,'p','algebra-auth-small',
+        'Не удалось загрузить названия классов. Выполни SQL-файл НАСТРОЙКА_НАЗВАНИЙ_КЛАССОВ_v24.sql в Supabase, затем обнови страницу.');
+      console.warn('algebra_my_classes:',error.message);
+      return;
+    }
+    if(!data?.length){add(where,'p','algebra-auth-small','Ты пока не присоединилась ни к одному классу.');return;}
     const list=add(where,'ul','algebra-auth-list');
-    for(const c of data)add(list,'li','','Класс: '+c.class_id+' (код и название можно уточнить у учителя)');
+    for(const c of data){
+      const label=String(c.title||'Класс без названия');
+      const grade=c.grade?` (${c.grade} класс)` : '';
+      add(list,'li','','Класс: '+label+grade);
+    }
   }
   function renderCabinet(){
     const wrap=$('algebra-auth-content');wrap.replaceChildren();
