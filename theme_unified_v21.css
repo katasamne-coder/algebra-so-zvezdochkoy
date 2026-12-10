@@ -28,3 +28,10 @@
 
 .cabinet-link:hover{background:#f2edfc!important}
 .cabinet-link{border-color:#e0d9ef!important}
+
+/* Финальное выравнивание зелёных статусных карточек без изменения ошибок. */
+.feedback.ok,.answer-tag,.pill.level1{background:#eee8fc;color:#6550a9}
+.bar span,.btn,.btn.primary{background:#7966c9}
+input[type="checkbox"],input[type="radio"]{accent-color:#7966c9}
+/* Старый информационный блок не должен показываться в выпущенной версии. */
+.public-demo-note{display:none!important}

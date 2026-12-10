@@ -10,7 +10,7 @@
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
   // Только вспомогательный клиент; никаких прав администратора в браузере.
-  window.algebraAuth = Object.freeze({ getUser: () => client.auth.getUser(), getSession: () => client.auth.getSession() });
+  window.algebraAuth = Object.freeze({ getUser: () => client.auth.getUser(), getSession: () => client.auth.getSession(), getClient: () => client });
   const $ = (id) => document.getElementById(id);
   const elt = (tag, cls, value) => {
     const e = document.createElement(tag);
@@ -292,7 +292,7 @@
         }catch(err){tell(err.message,true);}finally{save.disabled=false;}
       });
       const list=add(classes,'div');teacherClasses(list);
-      add(classes,'p','algebra-auth-small','Роль учителя назначается администратором. Авторские задания и контрольные работают локально; не используйте их для проверки персональных данных школьников.');
+      add(classes,'p','algebra-auth-small','Роль учителя назначается администратором. Пробные контрольные учителя работают на этом устройстве. Результаты самостоятельных контрольных учеников доступны в разделе «Результаты учеников» после настройки Supabase.');
     }else if(profile?.role==='student'){
       const classes=add(wrap,'div','algebra-auth-section');add(classes,'h3','','Вступить в класс');
       const form=add(classes,'form','algebra-auth-row');const code=add(form,'input');code.placeholder='Код от учителя';code.required=true;code.maxLength=40;
@@ -305,7 +305,7 @@
         }catch(err){tell(err.message,true);}finally{join.disabled=false;}
       });
       const list=add(classes,'div');studentClasses(list);
-      add(classes,'p','algebra-auth-small','Уроки и банк заданий доступны и без входа. Прогресс пока сохраняется только в браузере, синхронизацию добавим отдельно.');
+      add(classes,'p','algebra-auth-small','Уроки и банк заданий доступны и без входа. Результаты завершённых самостоятельных контрольных отправляются в Supabase при наличии подключения; остальной прогресс пока хранится в браузере.');
     }
     const security=add(wrap,'section','algebra-auth-section');
     add(security,'h3','','Безопасность аккаунта');
