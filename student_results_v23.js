@@ -67,7 +67,7 @@
    <p class="note">Здесь показаны результаты контрольных, переданные в Supabase. Прогресс мини-уроков, банка задач и тренажёра пока не синхронизируется между устройствами — эти показатели добавим после подключения сохранения прогресса.</p>
    <h2>История самостоятельных контрольных</h2>
    ${!results.length?'<p>Пока нет сохранённых результатов.</p>':`<div class="sr-scroll"><table class="sr-table"><thead><tr><th>Ученик</th><th>Дата</th><th>Результат</th><th>События</th><th></th></tr></thead><tbody>${results.map((r,i)=>`<tr><td>${esc(knownStudents.find(x=>x.student_id===r.student_id)?.display_name||'Ученик')}</td><td>${time(r.finished_at)}</td><td>${Number(r.correct)}/${Number(r.task_count)}</td><td>${Array.isArray(r.events)?r.events.length:0}</td><td><button class="btn secondary small" data-sr-details="${i}" type="button">Подробнее</button></td></tr>`).join('')}</tbody></table></div>`}
-   <div id="srDetails" aria-live="polite"></div><p class="note">Для назначения контрольных и проверки ответов откройте раздел «Контрольные и соревнования» → «Назначения и проверка». Переключение вкладки само по себе не доказывает списывание.</p>`;
+   <div id="srDetails" aria-live="polite"></div><p class="note">Для создания и проверки работ откройте раздел «Контрольные и соревнования». Переключение вкладки само по себе не доказывает списывание.</p>`;
    $('srClass')?.addEventListener('change',e=>{selectedClass=e.target.value;load();});
    $('srRefresh')?.addEventListener('click',load);
    panel.querySelectorAll('[data-sr-details]').forEach(b=>b.addEventListener('click',()=>showDetails(Number(b.dataset.srDetails))));
@@ -76,7 +76,7 @@
  function showDetails(index){const r=knownResults[index],el=$('srDetails');if(!r||!el)return;const events=Array.isArray(r.events)?r.events:[];
   el.innerHTML=`<div class="sr-detail"><h3>Журнал контрольной</h3><p>${esc(time(r.finished_at))} · ${Number(r.correct)} из ${Number(r.task_count)}</p>${events.length?`<ul>${events.map(x=>`<li>${esc(time(x.at))}: ${esc(x.kind)}</li>`).join('')}</ul>`:'<p>Событий не зафиксировано.</p>'}</div>`;
  }
- function init(){const nav=$('nav');if(!nav||$('teacherStudentResultsNav'))return;const b=document.createElement('button');b.id='teacherStudentResultsNav';b.type='button';b.className='nav-button teacher-nav';b.hidden=window.AlgebraRoles?.getRole?.()!=='teacher';b.innerHTML='<span>▤</span> Классы';b.addEventListener('click',open);nav.append(b);}
+ function init(){const nav=$('nav');if(!nav||$('teacherStudentResultsNav'))return;const b=document.createElement('button');b.id='teacherStudentResultsNav';b.type='button';b.className='nav-button teacher-nav';b.hidden=true;b.innerHTML='<span>▤</span> Классы';b.addEventListener('click',open);nav.append(b);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.AlgebraStudentResultsTeacher={open};
 })();
