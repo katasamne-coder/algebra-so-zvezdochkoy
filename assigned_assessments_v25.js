@@ -9,7 +9,7 @@ let view='', selectedClass='', teacherClasses=[], studentAssignments=[], teacher
 const message=(msg,error=false)=>{const e=$('aa-message');if(e){e.textContent=msg;e.hidden=false;e.classList.toggle('aa-error',error)}else alert(msg);};
 function shell(title,detail){
   document.querySelectorAll('#nav .nav-button').forEach(x=>x.classList.remove('active'));
-  $(view==='teacher'?'aaTeacherNav':'aaStudentNav')?.classList.add('active');
+  $(view==='teacher'?'teacherActivitiesNav':'aaStudentNav')?.classList.add('active');
   $('app').innerHTML=`<div class="page-heading"><p class="eyebrow">${view==='teacher'?'КАБИНЕТ УЧИТЕЛЯ':'КАБИНЕТ УЧЕНИКА'}</p><h1>${esc(title)}</h1><p>${esc(detail)}</p></div><div id="aa-message" class="aa-notice" role="status" hidden></div><section id="aa-content"><p>Загрузка…</p></section>`;
   if($('breadcrumb'))$('breadcrumb').textContent=(view==='teacher'?'Кабинет учителя':'Кабинет ученика')+' / '+title;
   document.querySelector('.sidebar')?.classList.remove('open');window.scrollTo(0,0);
@@ -18,15 +18,12 @@ function client(){const c=api();if(!c)throw Error('Не удалось подк�
 async function user(){const {data,error}=await client().auth.getUser();if(error||!data?.user)throw Error('Сначала войдите в аккаунт.');return data.user;}
 async function query(promise){const {data,error}=await promise;if(error)throw Error(error.message);return data;}
 function controls(...buttons){return `<div class="aa-actions">${buttons.map(([action,label,primary=false])=>`<button class="aa-btn ${primary?'primary':''}" type="button" data-aa="${esc(action)}">${esc(label)}</button>`).join('')}</div>`}
-function teacherNav(){
- if($('aaTeacherNav'))return;const nav=$('nav');if(!nav)return;
- const b=document.createElement('button');b.type='button';b.id='aaTeacherNav';b.className='nav-button teacher-nav';b.hidden=role()!=='teacher';b.innerHTML='<span>▣</span> Назначения и проверка';b.addEventListener('click',openTeacher);nav.append(b);
-}
+// Teacher assignments are opened from the existing 'Контрольные и соревнования' section.
 function studentNav(){
  if($('aaStudentNav'))return;const nav=$('nav');if(!nav)return;
  const b=document.createElement('button');b.type='button';b.id='aaStudentNav';b.className='nav-button student-nav';b.hidden=role()!=='student';b.innerHTML='<span>✎</span> Назначенные контрольные';b.addEventListener('click',openStudent);nav.append(b);
 }
-async function openTeacher(preset=[]){if(role()!=='teacher'){alert('Только для учителя.');return;}view='teacher';current=null;selectedKeys=Array.isArray(preset)?preset.map(String):[];shell('Назначения и проверка','Создавайте контрольные для учеников класса и проверяйте отправленные ответы.');await loadTeacher();if(selectedKeys.length)compose();}
+async function openTeacher(preset=[]){if(role()!=='teacher'){alert('Только для учителя.');return;}view='teacher';current=null;selectedKeys=Array.isArray(preset)?preset.map(String):[];shell('Контрольные и соревнования','Назначение работ классу и проверка ответов учеников.');await loadTeacher();if(selectedKeys.length)compose();}
 function openStudent(){if(role()!=='student'){alert('Только для ученика.');return;}view='student';current=null;shell('Назначенные контрольные','Здесь находятся контрольные, которые назначил ваш учитель.');loadStudent();}
 function errorReport(e){console.error('Контрольные:',e);message('Ошибка: '+String(e.message||e)+'. Если таблицы не созданы, выполните SQL-скрипт настройки контрольных.',true);}
 async function loadTeacher(){
@@ -160,6 +157,6 @@ document.addEventListener('click',e=>{
  else if(act==='take')take(b.dataset.id);
  else if(act==='cancel-take'){if(confirm('Прервать выполнение? Ответы не сохранятся.')){taking=null;if(visibilityListener)document.removeEventListener('visibilitychange',visibilityListener);visibilityListener=null;loadStudent();}}
 });
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{teacherNav();studentNav()});else{teacherNav();studentNav()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',studentNav);else studentNav();
 window.AlgebraAssignments={openTeacher,openStudent};
 })();

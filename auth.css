@@ -54,3 +54,6 @@ body[data-account-role=teacher] .student-route{display:none!important}
 .algebra-guest-actions{display:grid;gap:10px;margin:18px 0}
 .algebra-guest-actions .algebra-auth-action{width:100%;padding:13px;font-weight:650}
 body[data-account-role=guest] .student-route{display:none!important}
+
+/* Версия 28: пункт «Классы» виден только учителю. */
+#teacherStudentResultsNav[hidden], .teacher-nav[hidden] { display: none !important; }

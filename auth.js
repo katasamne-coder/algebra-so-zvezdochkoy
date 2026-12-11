@@ -337,7 +337,7 @@
         }catch(err){tell(err.message,true);}finally{save.disabled=false;}
       });
       const list=add(classes,'div');teacherClasses(list);
-      add(classes,'p','algebra-auth-small','Роль учителя назначается администратором. Пробные контрольные учителя работают на этом устройстве. Результаты самостоятельных контрольных учеников доступны в разделе «Результаты учеников» после настройки Supabase.');
+      add(classes,'p','algebra-auth-small','Роль учителя назначается администратором. Пробные контрольные учителя работают на этом устройстве. Прогресс класса и результаты учеников находятся в разделе «Классы». Назначение контрольных и проверка ответов — в разделе «Контрольные и соревнования».');
     }else if(profile?.role==='student'){
       const classes=add(wrap,'div','algebra-auth-section');add(classes,'h3','','Вступить в класс');
       const form=add(classes,'form','algebra-auth-row');const code=add(form,'input');code.placeholder='Код от учителя';code.required=true;code.maxLength=40;
