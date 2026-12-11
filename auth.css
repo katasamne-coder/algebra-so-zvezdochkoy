@@ -48,3 +48,9 @@ body[data-account-role=teacher] .student-route{display:none!important}
 .algebra-password-toggle{flex:0 0 auto;white-space:nowrap;margin-bottom:0}
 .algebra-password-change-form{margin-top:12px}
 @media(max-width:480px){.algebra-password-field{align-items:stretch;flex-direction:column}.algebra-password-toggle{align-self:flex-end}}
+
+/* Версия 26: гостевой вход */
+.algebra-auth-welcome{line-height:1.55;font-size:15px;margin:12px 0;color:#514767}
+.algebra-guest-actions{display:grid;gap:10px;margin:18px 0}
+.algebra-guest-actions .algebra-auth-action{width:100%;padding:13px;font-weight:650}
+body[data-account-role=guest] .student-route{display:none!important}

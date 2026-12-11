@@ -62,10 +62,10 @@
   }
   function hideMessage(){const m=$('algebra-auth-message');m.hidden=true;m.textContent='';}
   let isOpen=false; let signedUser=null; let profile=null; let latestRefresh=0; let recoveryMode=false;
-  let selectedRole=null, authMode='login', authResolved=false;
+  let selectedRole=null, authMode='login', authResolved=false, guestActive=false;
   // Выбор в интерфейсе НЕ меняет права: проверяем роль только из profiles (RLS).
-  function authenticatedRole(){return signedUser && profile && (profile.role==='student'||profile.role==='teacher')?profile.role:null;}
-  window.AlgebraRoles=Object.freeze({getRole:authenticatedRole, canTeach:()=>authenticatedRole()==='teacher'});
+  function authenticatedRole(){return signedUser && profile && (profile.role==='student'||profile.role==='teacher')?profile.role:(guestActive&&!signedUser?'guest':null);}
+  window.AlgebraRoles=Object.freeze({getRole:authenticatedRole, canTeach:()=>authenticatedRole()==='teacher', isGuest:()=>authenticatedRole()==='guest'});
   function navigation(){
     const role=authenticatedRole();
     document.body.dataset.accountRole=role||'guest';
@@ -74,11 +74,12 @@
     document.querySelectorAll('.teacher-nav').forEach(e=>{e.hidden=role!=='teacher';});
     const teacherIds=['teacherBuilderNav','teacherActivitiesNav'];
     for(const id of teacherIds){const el=$(id);if(el){el.hidden=role!=='teacher';el.style.display=role==='teacher'?'':'none';}}
-    const pill=document.querySelector('.topbar-pill');if(pill)pill.textContent=role==='teacher'?'Кабинет учителя':role==='student'?'Кабинет ученика':'7–9 классы';
+    const pill=document.querySelector('.topbar-pill');if(pill)pill.textContent=role==='teacher'?'Кабинет учителя':role==='student'?'Кабинет ученика':role==='guest'?'Гостевой режим':'7–9 классы';
+    if(role==='guest'){document.querySelectorAll('.student-route').forEach(e=>e.hidden=true);}else{document.querySelectorAll('.student-route').forEach(e=>e.hidden=false);}
   }
   function showGate(){
     navigation();
-    if(authenticatedRole() && (!selectedRole || selectedRole===authenticatedRole())){isOpen=false;backdrop.classList.remove('open');return;}
+    if(authenticatedRole() && (authenticatedRole()==='guest'||!selectedRole || selectedRole===authenticatedRole())){isOpen=false;backdrop.classList.remove('open');return;}
     isOpen=true;backdrop.classList.add('open');closeBtn.hidden=true;
     if(!recoveryMode)render();
   }
@@ -158,10 +159,44 @@
       ['student','Ученик','Мини-уроки, банк задач и тренажёр'],
       ['teacher','Учитель','Классы, авторские задания и контрольные']
     ]){
-      const b=button(grid,title,()=>{selectedRole=role;renderAuth('login');},true);
+      const b=button(grid,title,()=>{selectedRole=role;if(role==='student')renderStudentWelcome();else renderAuth('login');},true);
       b.classList.add('algebra-role-choice');
       add(b,'span','algebra-role-details',details);
     }
+  }
+  function startGuest(){
+    if(signedUser){tell('Чтобы открыть гостевой режим, сначала выйди из текущего аккаунта.',true);return;}
+    guestActive=true;selectedRole='student';
+    window.algebraSetGuestMode?.(true);
+    entry.textContent='Гостевой режим';
+    showGate();
+    if(typeof go==='function')go('home');
+  }
+  function leaveGuest(){
+    guestActive=false;
+    window.algebraSetGuestMode?.(false);
+    selectedRole='student';authMode='login';
+    entry.textContent='Войти';
+    showGate();
+  }
+  function renderStudentWelcome(){
+    const wrap=$('algebra-auth-content');wrap.replaceChildren();hideMessage();
+    button(wrap,'← Выбрать другую роль',()=>{selectedRole=null;renderRoleChooser();});
+    add(wrap,'h3','','Добро пожаловать! ⭐');
+    add(wrap,'p','algebra-auth-welcome','Ты можешь без входа проходить мини-уроки, решать задачи и пользоваться тренажёром. Но в гостевом режиме твой прогресс не сохраняется.');
+    add(wrap,'p','algebra-auth-welcome','Хочешь сохранять свои результаты и получать контрольные работы? Попроси у учителя математики личный логин и пароль.');
+    const actions=add(wrap,'div','algebra-guest-actions');
+    button(actions,'Продолжить без входа',startGuest,true);
+    button(actions,'Войти в аккаунт',()=>renderAuth('login'));
+    add(wrap,'p','algebra-auth-small','Пока в этом обновлении вход существующих учеников остаётся по электронной почте. Выдачу логинов учителем подключим отдельно.');
+  }
+  function renderGuestCabinet(){
+    const wrap=$('algebra-auth-content');wrap.replaceChildren();hideMessage();
+    add(wrap,'h3','','Гостевой режим');
+    add(wrap,'p','algebra-auth-welcome','Мини-уроки, банк задач и тренажёр доступны без входа. Прогресс этой сессии не сохраняется.');
+    button(wrap,'Войти в аккаунт',leaveGuest,true);
+    button(wrap,'Вернуться к выбору роли',()=>{guestActive=false;window.algebraSetGuestMode?.(false);selectedRole=null;showGate();});
+    button(wrap,'Продолжить как гость',()=>{isOpen=false;backdrop.classList.remove('open');},false);
   }
   function renderAuth(mode='login') {
     if(!selectedRole){renderRoleChooser();return;}
@@ -215,7 +250,7 @@
       if(user){try{p=await loadProfile(user);}catch(e){profileError=e;}}
       if(requestId!==latestRefresh)return;
       signedUser=user;profile=p;authResolved=true;
-      entry.textContent=user?(p?.display_name || 'Кабинет'):'Войти';
+      entry.textContent=user?(p?.display_name || 'Кабинет'):(guestActive?'Гостевой режим':'Войти');
       // Роль выбирается до входа, но подтверждается только профилем из базы.
       if(user && p && selectedRole && p.role!==selectedRole){
         showGate();
@@ -226,7 +261,7 @@
     } catch(err){if(requestId===latestRefresh){authResolved=true;showGate();tell('Не удалось загрузить профиль: '+(err.message||'неизвестная ошибка'),true);}}
   }
   function render(){
-    if(!signedUser){if(!selectedRole)renderRoleChooser();else renderAuth(authMode);return;}
+    if(!signedUser){if(guestActive){renderGuestCabinet();return;}if(!selectedRole)renderRoleChooser();else if(selectedRole==='student' && !authResolved)renderStudentWelcome();else renderAuth(authMode);return;}
     if(!profile){if(!selectedRole)renderRoleChooser();else renderAuth(authMode);return;}
     if(selectedRole && profile.role!==selectedRole){
       const wrap=$('algebra-auth-content');wrap.replaceChildren();
@@ -315,7 +350,7 @@
         }catch(err){tell(err.message,true);}finally{join.disabled=false;}
       });
       const list=add(classes,'div');studentClasses(list);
-      add(classes,'p','algebra-auth-small','Уроки и банк заданий доступны и без входа. Результаты завершённых самостоятельных контрольных отправляются в Supabase при наличии подключения; остальной прогресс пока хранится в браузере.');
+
     }
     const security=add(wrap,'section','algebra-auth-section');
     add(security,'h3','','Безопасность аккаунта');

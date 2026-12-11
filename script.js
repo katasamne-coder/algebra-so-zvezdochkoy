@@ -9,7 +9,12 @@ const levelName=l=>({1:'Базовый',2:'Повышенный',3:'Высоки
 const lvl=t=>`<span class="pill level${t.level}">${levelName(t.level)}</span>`;
 const done=id=>Boolean(progress.completed[id]);
 const count=(g=null)=>TASKS.filter(t=>(g===null||t.grade===g)&&done(t.id)).length;
-function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}catch(e){}}
+function save(){if(window.algebraGuestMode)return;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}catch(e){}}
+window.algebraSetGuestMode=function(active){
+  window.algebraGuestMode=Boolean(active);
+  if(active){progress={completed:{},tests:[]};state.test=null;}
+  else{try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');progress={completed:raw.completed||{},tests:Array.isArray(raw.tests)?raw.tests:[]}}catch(e){progress={completed:{},tests:[]}}}
+};
 function parseAnswer(s){const v=String(s).trim().replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-');if(/^[-+]?\d+(\.\d+)?$/.test(v))return Number(v);if(/^[-+]?\d+(\.\d+)?\/[-+]?\d+(\.\d+)?$/.test(v)){const [a,b]=v.split('/').map(Number);return b===0?NaN:a/b}return NaN}
 function isCorrect(v,answer){return Number.isFinite(v)&&Math.abs(v-answer)<1e-8}
 function showFeedback(id,ok,good='Верно! Отличная работа.',bad='Пока неверно. Попробуй ещё раз.') {const el=$(id);if(el){el.className='feedback show '+(ok?'ok':'no');el.textContent=ok?good:bad}}
@@ -44,7 +49,7 @@ window.addEventListener("popstate", function(event) {
   go(state.page, {}, false);
 });
 function go(page,params={},addToHistory=true){
-  if((page==='test'||page==='progress') && window.AlgebraRoles?.getRole()==='teacher')page='class';
+  if((page==='test'||page==='progress') && ['teacher','guest'].includes(window.AlgebraRoles?.getRole?.()))page=state.grade===null?'home':'class';
   if(page!=='home'&&page!=='class'&&state.grade===null&&!('grade' in params))page='home';
   state.page=page;Object.assign(state,params);
   if(page==='home')state.grade=null;
