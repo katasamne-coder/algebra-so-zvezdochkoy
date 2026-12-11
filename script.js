@@ -15,6 +15,26 @@ window.algebraSetGuestMode=function(active){
   if(active){progress={completed:{},tests:[]};state.test=null;}
   else{try{const raw=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');progress={completed:raw.completed||{},tests:Array.isArray(raw.tests)?raw.tests:[]}}catch(e){progress={completed:{},tests:[]}}}
 };
+window.algebraResetStudentLocalProgress=function(userId){
+  try{
+    const prior=localStorage.getItem('algebra-progress-current-user');
+    if(prior===userId)return;
+    if(prior){
+      localStorage.setItem('algebra-progress-backup:'+prior,JSON.stringify(progress));
+      localStorage.setItem('algebra-trainer-backup:'+prior,localStorage.getItem('algebra-trainer-theory-90-v1')||'{}');
+    }else{
+      // Do not lose data from the website before account-specific storage existed.
+      localStorage.setItem('algebra-legacy-progress-backup',JSON.stringify(progress));
+      localStorage.setItem('algebra-legacy-trainer-backup',localStorage.getItem('algebra-trainer-theory-90-v1')||'{}');
+    }
+    const restored=JSON.parse(localStorage.getItem('algebra-progress-backup:'+userId)||'{}');
+    progress={completed:restored.completed||{},tests:Array.isArray(restored.tests)?restored.tests:[]};
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(progress));
+    localStorage.setItem('algebra-trainer-theory-90-v1',localStorage.getItem('algebra-trainer-backup:'+userId)||'{}');
+    localStorage.setItem('algebra-progress-current-user',userId);
+  }catch(e){console.warn('Не удалось переключить локальный прогресс аккаунта',e);}
+};
+window.algebraReceiveSyncedBank=function(keys){for(const id of keys){progress.completed[id]=true;}save();if(state.page==='progress'||state.page==='class')go(state.page);};
 function parseAnswer(s){const v=String(s).trim().replace(/\s/g,'').replace(/,/g,'.').replace(/−/g,'-');if(/^[-+]?\d+(\.\d+)?$/.test(v))return Number(v);if(/^[-+]?\d+(\.\d+)?\/[-+]?\d+(\.\d+)?$/.test(v)){const [a,b]=v.split('/').map(Number);return b===0?NaN:a/b}return NaN}
 function isCorrect(v,answer){return Number.isFinite(v)&&Math.abs(v-answer)<1e-8}
 function showFeedback(id,ok,good='Верно! Отличная работа.',bad='Пока неверно. Попробуй ещё раз.') {const el=$(id);if(el){el.className='feedback show '+(ok?'ok':'no');el.textContent=ok?good:bad}}
@@ -214,6 +234,7 @@ function moveLessonQuestion(delta) {
   if (delta>0 && lessonSession.checked[lessonSession.index] !== 'ok') return;
   const max = LESSON_QUESTIONS[state.lessonId].length;
   lessonSession.index = Math.max(0,Math.min(max,lessonSession.index+delta));
+  if(lessonSession.index===max){const lesson=LESSONS.find(x=>x.id===state.lessonId);window.AlgebraLearningProgress?.record('lesson',String(state.lessonId),Number(lesson?.grade||state.grade),1,1);}
   refreshLessonQuestion();
 }
 // Полная математическая клавиатура: числа, выражения, переменные и специальные символы.
@@ -250,7 +271,7 @@ const arr=filteredTasks();return `<div class="page-heading"><p class="eyebrow">�
 function renderTaskCards(arr){return arr.length?arr.map((t,i)=>`<button class="task-card" onclick="openTask('${t.id}')"><span class="task-no">${done(t.id)?'✓':String(i+1).padStart(2,'0')}</span><span><strong>${esc(t.title)}</strong><small>${esc(t.strategy)} · ${t.grade} класс</small><span class="tags">${lvl(t)}${done(t.id)?'<span class="pill level1">Решено</span>':''}</span></span></button>`).join(''):'<div class="empty">По выбранным условиям задач нет. Измени фильтры.</div>'}
 function renderTaskList(){const arr=filteredTasks();$('taskTotal').textContent='Найдено задач: '+arr.length;$('taskGrid').innerHTML=renderTaskCards(arr)}
 function openTask(id){state.hint=0;state.solution=false;go('practice',{taskId:id})}
-function checkPractice(e,id){e.preventDefault();const t=TASKS.find(x=>x.id===id);const ans=parseAnswer($('answer').value);if(!Number.isFinite(ans)){showFeedback('answerFeedback',false,'','Введи число, например 12, −3, 0,7 или 7/10.');return}const ok=isCorrect(ans,t.answer);if(ok){progress.completed[id]=true;save()}showFeedback('answerFeedback',ok,'Верно! Задача отмечена как выполненная.','Пока неверно. Проверь вычисления или открой подсказку.')}
+function checkPractice(e,id){e.preventDefault();const t=TASKS.find(x=>x.id===id);const ans=parseAnswer($('answer').value);if(!Number.isFinite(ans)){showFeedback('answerFeedback',false,'','Введи число, например 12, −3, 0,7 или 7/10.');return}const ok=isCorrect(ans,t.answer);if(ok){progress.completed[id]=true;save();window.AlgebraLearningProgress?.record('bank',String(id),Number(t.grade),1,1);}showFeedback('answerFeedback',ok,'Верно! Задача отмечена как выполненная.','Пока неверно. Проверь вычисления или открой подсказку.')}
 function revealHint(){const t=TASKS.find(x=>x.id===state.taskId);state.hint=Math.min(t.hints.length,state.hint+1);$('hintArea').innerHTML=`<div class="hint-box"><strong>Подсказка ${state.hint} из ${t.hints.length}</strong><p>${esc(t.hints[state.hint-1])}</p></div>`;$('hintButton').disabled=state.hint>=t.hints.length}
 function solutionHtml(t){return `<div class="hint-box"><h3>Разбор решения</h3><ol>${t.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><span class="answer-tag">Ответ: ${String(t.answer).replace('.',',')}</span></div>`}
 function toggleSolution(){state.solution=!state.solution;$('solutionArea').innerHTML=state.solution?solutionHtml(TASKS.find(x=>x.id===state.taskId)):'';document.querySelector('#solutionArea').previousElementSibling.querySelectorAll('button')[1].textContent=state.solution?'Скрыть решение':'Посмотреть решение'}

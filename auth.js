@@ -62,7 +62,7 @@
   }
   function hideMessage(){const m=$('algebra-auth-message');m.hidden=true;m.textContent='';}
   let isOpen=false; let signedUser=null; let profile=null; let latestRefresh=0; let recoveryMode=false;
-  let selectedRole=null, authMode='login', authResolved=false, guestActive=false;
+  let selectedRole=null, authMode='login', authResolved=false, guestActive=false, passwordSetupRequired=false;
   // Выбор в интерфейсе НЕ меняет права: проверяем роль только из profiles (RLS).
   function authenticatedRole(){return signedUser && profile && (profile.role==='student'||profile.role==='teacher')?profile.role:(guestActive&&!signedUser?'guest':null);}
   window.AlgebraRoles=Object.freeze({getRole:authenticatedRole, canTeach:()=>authenticatedRole()==='teacher', isGuest:()=>authenticatedRole()==='guest'});
@@ -75,17 +75,18 @@
     const teacherIds=['teacherBuilderNav','teacherActivitiesNav'];
     for(const id of teacherIds){const el=$(id);if(el){el.hidden=role!=='teacher';el.style.display=role==='teacher'?'':'none';}}
     const pill=document.querySelector('.topbar-pill');if(pill)pill.textContent=role==='teacher'?'Кабинет учителя':role==='student'?'Кабинет ученика':role==='guest'?'Гостевой режим':'7–9 классы';
+    if(passwordSetupRequired){document.body.classList.add('algebra-gate-open');}
     if(role==='guest'){document.querySelectorAll('.student-route').forEach(e=>e.hidden=true);}else{document.querySelectorAll('.student-route').forEach(e=>e.hidden=false);}
   }
   function showGate(){
     navigation();
-    if(authenticatedRole() && (authenticatedRole()==='guest'||!selectedRole || selectedRole===authenticatedRole())){isOpen=false;backdrop.classList.remove('open');return;}
+    if(authenticatedRole() && !passwordSetupRequired && (authenticatedRole()==='guest'||!selectedRole || selectedRole===authenticatedRole())){isOpen=false;backdrop.classList.remove('open');return;}
     isOpen=true;backdrop.classList.add('open');closeBtn.hidden=true;
-    if(!recoveryMode)render();
+    if(!recoveryMode){if(passwordSetupRequired)renderFirstPassword();else render();}
   }
 
-  function close(){if(recoveryMode||!authenticatedRole())return;isOpen=false;$('algebra-auth-overlay').classList.remove('open');$('algebra-auth-button').focus();}
-  function open(){isOpen=true;$('algebra-auth-overlay').classList.add('open');closeBtn.hidden=!authenticatedRole();hideMessage();render();}
+  function close(){if(recoveryMode||passwordSetupRequired||!authenticatedRole())return;isOpen=false;$('algebra-auth-overlay').classList.remove('open');$('algebra-auth-button').focus();}
+  function open(){isOpen=true;$('algebra-auth-overlay').classList.add('open');closeBtn.hidden=!authenticatedRole()||passwordSetupRequired;hideMessage();if(passwordSetupRequired)renderFirstPassword();else render();}
   const topbar=document.querySelector('.topbar') || document.querySelector('header') || document.body;
   const entry=add(topbar,'button');entry.id='algebra-auth-button';entry.type='button';entry.textContent='Войти';entry.addEventListener('click',open);
   const backdrop=add(document.body,'div');backdrop.id='algebra-auth-overlay';backdrop.setAttribute('role','presentation');
@@ -135,7 +136,7 @@
     add(wrap,'h3','','Восстановление пароля');
     add(wrap,'p','algebra-auth-small','Укажи адрес, использованный при регистрации. Ссылка для смены пароля придёт на почту.');
     const form=add(wrap,'form','algebra-auth-form');
-    const email=labelInput(form,'Электронная почта','email','name@example.com');email.autocomplete='email';
+    const email=labelInput(form,selectedRole==='student'?'Логин от учителя или прежняя почта':'Электронная почта',selectedRole==='student'?'text':'email',selectedRole==='student'?'Например, u_123abc4560':'name@example.com');email.autocomplete='username';
     const submit=add(form,'button','algebra-auth-action primary','Отправить ссылку');submit.type='submit';
     button(wrap,'Назад ко входу',()=>{hideMessage();renderAuth('login');});
     form.addEventListener('submit',async e=>{
@@ -188,7 +189,7 @@
     const actions=add(wrap,'div','algebra-guest-actions');
     button(actions,'Продолжить без входа',startGuest,true);
     button(actions,'Войти в аккаунт',()=>renderAuth('login'));
-    add(wrap,'p','algebra-auth-small','Пока в этом обновлении вход существующих учеников остаётся по электронной почте. Выдачу логинов учителем подключим отдельно.');
+    add(wrap,'p','algebra-auth-small','Логин выдаёт учитель. Если у тебя уже был аккаунт с почтой, им тоже можно пользоваться.');
   }
   function renderGuestCabinet(){
     const wrap=$('algebra-auth-content');wrap.replaceChildren();hideMessage();
@@ -200,23 +201,25 @@
   }
   function renderAuth(mode='login') {
     if(!selectedRole){renderRoleChooser();return;}
+    if(selectedRole==='student')mode='login';
     authMode=mode;
     const wrap=$('algebra-auth-content');wrap.replaceChildren();
     const back=button(wrap,'← Выбрать другую роль',()=>{selectedRole=null;renderRoleChooser();});
     back.classList.add('algebra-role-back');
     add(wrap,'h3','',selectedRole==='teacher'?'Вход для учителя':'Вход для ученика');
     const tabs=add(wrap,'div','algebra-auth-tabs');
-    for (const [key,label] of [['login','Вход'],['register','Регистрация']]) {
+    for (const [key,label] of (selectedRole==='teacher'?[['login','Вход'],['register','Регистрация']]:[['login','Вход']])) {
       const tab=add(tabs,'button','',label);tab.type='button';tab.setAttribute('aria-selected',String(mode===key));
       tab.addEventListener('click',()=>{hideMessage();renderAuth(key);});
     }
     const form=add(wrap,'form','algebra-auth-form');
     const name=mode==='register'?labelInput(form,'Как к тебе обращаться','text','Имя или псевдоним'):null;
-    const email=labelInput(form,'Электронная почта','email','name@example.com');email.autocomplete='email';
+    const email=labelInput(form,selectedRole==='student'?'Логин от учителя или прежняя почта':'Электронная почта',selectedRole==='student'?'text':'email',selectedRole==='student'?'Например, u_123abc4560':'name@example.com');email.autocomplete='username';
     const password=labelInput(form,'Пароль','password','Не менее 8 символов');password.autocomplete=mode==='register'?'new-password':'current-password';
     const submit=add(form,'button','algebra-auth-action primary',mode==='register'?'Зарегистрироваться':'Войти');submit.type='submit';
-    add(form,'p','algebra-auth-small',mode==='register'?(selectedRole==='teacher'?'После регистрации администратор должен подтвердить роль учителя. До подтверждения доступ к кабинету учителя не откроется.':'После регистрации подтверди адрес почты из письма.'):'Войди с подтверждённым адресом электронной почты.');
-    if(mode==='login')button(wrap,'Забыли пароль?',renderForgotPassword);
+    add(form,'p','algebra-auth-small',mode==='register'?(selectedRole==='teacher'?'После регистрации администратор должен подтвердить роль учителя. До подтверждения доступ к кабинету учителя не откроется.':'После регистрации подтверди адрес почты из письма.'):selectedRole==='student'?'Для входа нужен логин и временный пароль, выданные учителем. Ученики со старым аккаунтом могут входить по почте.':'Войди с подтверждённым адресом электронной почты.');
+    if(mode==='login' && selectedRole==='teacher')button(wrap,'Забыли пароль?',renderForgotPassword);
+    if(mode==='login' && selectedRole==='student')add(wrap,'p','algebra-auth-small','Если забыт пароль ученического аккаунта, попроси учителя выдать новый временный пароль.');
     form.addEventListener('submit',async e=>{
       e.preventDefault();submit.disabled=true;hideMessage();
       try {
@@ -228,13 +231,37 @@
           if(data.session){await refresh();showGate();}
           else tell('Регистрация отправлена. Проверь почту и перейди по ссылке подтверждения, затем войди.');
         } else {
-          const {error}=await client.auth.signInWithPassword({email:email.value.trim(),password:password.value});
+          const identifier=email.value.trim().toLowerCase();
+          if(selectedRole==='student' && !identifier.includes('@') && !/^[a-z][a-z0-9_]{5,31}$/.test(identifier))throw Error('Проверь логин: используются латинские буквы, цифры и подчёркивание.');
+          const actualEmail=selectedRole==='student' && !identifier.includes('@')?identifier+'@students.invalid':identifier;
+          const {error}=await client.auth.signInWithPassword({email:actualEmail,password:password.value});
           if(error)throw error;
           await refresh();showGate();
         }
       } catch(err){tell(readableError(err),true);}
       finally{submit.disabled=false;}
     });
+  }
+  function renderFirstPassword(){
+    const wrap=$('algebra-auth-content');wrap.replaceChildren();hideMessage();
+    add(wrap,'h3','','Первый вход: смена пароля');
+    add(wrap,'p','algebra-auth-small','Учитель выдал тебе временный пароль. Придумай свой новый пароль (не менее 12 символов). До смены пароля учебные разделы закрыты.');
+    const form=add(wrap,'form','algebra-auth-form');
+    const pass=passwordField(form,'Новый пароль','Не менее 12 символов');pass.minLength=12;
+    const repeat=passwordField(form,'Повтори новый пароль','Повтори пароль');repeat.minLength=12;
+    const save=add(form,'button','algebra-auth-action primary','Сохранить новый пароль');save.type='submit';
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      if(pass.value.length<12 || pass.value!==repeat.value){tell('Пароль должен содержать не менее 12 символов, оба поля должны совпадать.',true);return;}
+      save.disabled=true;
+      try{
+        const {data,error}=await client.functions.invoke('algebra-students',{body:{action:'change_password',password:pass.value}});
+        if(error||data?.error)throw Error(data?.error||error?.message||'Ошибка сохранения пароля');
+        passwordSetupRequired=false;pass.value='';repeat.value='';await refresh();
+        if(!passwordSetupRequired){showGate();tell('Новый пароль сохранён!');}
+      }catch(err){tell(err.message||'Не удалось сменить пароль.',true);}finally{save.disabled=false;}
+    });
+    button(wrap,'Выйти из аккаунта',async()=>{await client.auth.signOut();passwordSetupRequired=false;signedUser=null;profile=null;selectedRole=null;showGate();});
   }
   async function loadProfile(user){
     const {data,error}=await client.from('profiles').select('id,display_name,role').eq('id',user.id).maybeSingle();
@@ -248,11 +275,18 @@
       const user=data.user;
       let p=null; let profileError=null;
       if(user){try{p=await loadProfile(user);}catch(e){profileError=e;}}
+      let needsPassword=false;
+      if(user && p?.role==='student'){
+        try{const {data:status,error:statusErr}=await client.functions.invoke('algebra-students',{body:{action:'status'}});if(statusErr)throw statusErr;needsPassword=Boolean(status?.mustChangePassword);}
+        catch(e){console.warn('Не удалось проверить статус первого входа',e);if(user.email?.endsWith('@students.invalid')){needsPassword=true;profileError=Error('Не удалось проверить смену временного пароля. Проверьте функцию algebra-students.');}}
+      }
       if(requestId!==latestRefresh)return;
-      signedUser=user;profile=p;authResolved=true;
+      signedUser=user;profile=p;authResolved=true;passwordSetupRequired=needsPassword;
+      if(user && p?.role==='student' && !needsPassword)window.AlgebraLearningProgress?.hydrate();
       entry.textContent=user?(p?.display_name || 'Кабинет'):(guestActive?'Гостевой режим':'Войти');
       // Роль выбирается до входа, но подтверждается только профилем из базы.
-      if(user && p && selectedRole && p.role!==selectedRole){
+      if(user && passwordSetupRequired){showGate();}
+      else if(user && p && selectedRole && p.role!==selectedRole){
         showGate();
         tell('Этот аккаунт имеет роль «'+(p.role==='teacher'?'учитель':'ученик')+'». Выбери соответствующую роль. Если ты учитель, попроси администратора назначить права учителя.',true);
       } else if(!recoveryMode){showGate();}
@@ -261,6 +295,7 @@
     } catch(err){if(requestId===latestRefresh){authResolved=true;showGate();tell('Не удалось загрузить профиль: '+(err.message||'неизвестная ошибка'),true);}}
   }
   function render(){
+    if(passwordSetupRequired){renderFirstPassword();return;}
     if(!signedUser){if(guestActive){renderGuestCabinet();return;}if(!selectedRole)renderRoleChooser();else if(selectedRole==='student' && !authResolved)renderStudentWelcome();else renderAuth(authMode);return;}
     if(!profile){if(!selectedRole)renderRoleChooser();else renderAuth(authMode);return;}
     if(selectedRole && profile.role!==selectedRole){
@@ -319,7 +354,7 @@
   function renderCabinet(){
     const wrap=$('algebra-auth-content');wrap.replaceChildren();
     add(wrap,'p','',`Привет, ${profile?.display_name || signedUser.email || 'участник'}!`);
-    add(wrap,'p','algebra-auth-small',`Почта: ${signedUser.email || 'не указана'} · Роль: ${profile?.role==='teacher'?'учитель':'ученик'}`);
+    add(wrap,'p','algebra-auth-small',profile?.role==='teacher'?'Роль: учитель':`Роль: ученик${signedUser.email?.endsWith('@students.invalid')?' · вход по логину':' · почта: '+(signedUser.email||'не указана')}`);
     if(!profile){add(wrap,'p','algebra-auth-message','Профиль не найден. Проверь, что первый SQL-скрипт применён и работает триггер регистрации.');}
     if(profile?.role==='teacher'){
       const classes=add(wrap,'div','algebra-auth-section');add(classes,'h3','','Мои классы');

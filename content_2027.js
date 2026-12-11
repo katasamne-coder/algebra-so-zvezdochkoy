@@ -88,7 +88,7 @@
     const val=document.getElementById('answer')?.value??'';
     if(!val.trim()){showFeedback('answerFeedback',false,'','Сначала введи ответ.');return;}
     const ok=checkSeven(t,val);
-    if(ok){progress.completed[id]=true;save();}
+    if(ok){progress.completed[id]=true;save();const task=TASKS.find(x=>x.id===id);window.AlgebraLearningProgress?.record('bank',String(id),Number(task?.grade||state.grade),1,1);}
     state.algebraAttempts=(state.algebraAttempts||{});state.algebraAttempts[id]=(state.algebraAttempts[id]||0)+1;
     showFeedback('answerFeedback',ok,'Верно! Решение и разбор доступны ниже.','Ответ пока неверный. Попробуй ещё раз или открой подсказку.');
   };
