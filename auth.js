@@ -313,7 +313,7 @@
   }
   function displayClass(parent,cls){
     const li=add(parent,'li','',cls.title || cls.id);
-    if(cls.invite_code){add(li,'span','algebra-auth-tag','Код: '+cls.invite_code);}
+    // Коды приглашения больше не отображаем: учеников создаёт учитель.
   }
   async function teacherClasses(where){
     const {data,error}=await client.from('classes').select('id,title,grade,invite_code').order('created_at',{ascending:false});
@@ -329,7 +329,7 @@
           if(err)throw err;
           const old=$('algebra-roster-output');if(old)old.remove();
           const panel=add(where,'div','algebra-auth-message');panel.id='algebra-roster-output';
-          panel.textContent=roster?.length?roster.map(x=>x.display_name).join(', '):'Пока никто не вступил.';
+          panel.textContent=roster?.length?roster.map(x=>x.display_name).join(', '):'В классе пока нет учеников.';
         }catch(e){tell(e.message,true);}finally{view.disabled=false;}
       });
     }
@@ -339,11 +339,11 @@
     const {data,error}=await client.rpc('algebra_my_classes');
     if(error){
       add(where,'p','algebra-auth-small',
-        'Не удалось загрузить названия классов. Выполни SQL-файл НАСТРОЙКА_НАЗВАНИЙ_КЛАССОВ_v24.sql в Supabase, затем обнови страницу.');
+        'Не удалось загрузить сведения о классе. Попробуй обновить страницу или сообщи учителю.');
       console.warn('algebra_my_classes:',error.message);
       return;
     }
-    if(!data?.length){add(where,'p','algebra-auth-small','Ты пока не присоединилась ни к одному классу.');return;}
+    if(!data?.length){add(where,'p','algebra-auth-small','Учитель пока не добавил тебя в класс.');return;}
     const list=add(where,'ul','algebra-auth-list');
     for(const c of data){
       const label=String(c.title||'Класс без названия');
@@ -368,28 +368,22 @@
           const name=title.value.trim();if(!name||name.length>100)throw Error('Введите название класса до 100 символов.');
           const n=grade.value?Number(grade.value):null;if(n!==null&&(!Number.isInteger(n)||n<7||n>11))throw Error('Класс должен быть от 7 до 11.');
           const {error}=await client.from('classes').insert({teacher_id:signedUser.id,title:name,grade:n});
-          if(error)throw error;tell('Класс создан. Код приглашения появится в списке.');renderCabinet();
+          if(error)throw error;tell('Класс создан. Добавь учеников в разделе «Классы».');renderCabinet();
         }catch(err){tell(err.message,true);}finally{save.disabled=false;}
       });
       const list=add(classes,'div');teacherClasses(list);
-      add(classes,'p','algebra-auth-small','Роль учителя назначается администратором. Пробные контрольные учителя работают на этом устройстве. Прогресс класса и результаты учеников находятся в разделе «Классы». Назначение контрольных и проверка ответов — в разделе «Контрольные и соревнования».');
+      add(classes,'p','algebra-auth-small','Добавление учеников и их успеваемость — в разделе «Классы». Назначение и проверка работ — в разделе «Контрольные и соревнования».');
     }else if(profile?.role==='student'){
-      const classes=add(wrap,'div','algebra-auth-section');add(classes,'h3','','Вступить в класс');
-      const form=add(classes,'form','algebra-auth-row');const code=add(form,'input');code.placeholder='Код от учителя';code.required=true;code.maxLength=40;
-      const join=add(form,'button','algebra-auth-action primary','Вступить');join.type='submit';
-      form.addEventListener('submit',async e=>{
-        e.preventDefault();join.disabled=true;
-        try{
-          const {error}=await client.rpc('algebra_join_class',{p_invite_code:code.value.trim()});if(error)throw error;
-          tell('Ты присоединилась к классу!');renderCabinet();
-        }catch(err){tell(err.message,true);}finally{join.disabled=false;}
-      });
+      // Учитель прикрепляет созданного ученика к классу автоматически.
+      // Ученический кабинет показывает принадлежность к классу без формы вступления по коду.
+      const classes=add(wrap,'div','algebra-auth-section');
+      add(classes,'h3','','Мой класс');
       const list=add(classes,'div');studentClasses(list);
 
     }
     const security=add(wrap,'section','algebra-auth-section');
     add(security,'h3','','Безопасность аккаунта');
-    add(security,'p','algebra-auth-small','Если ты уже вошла в аккаунт, можешь задать новый пароль без письма.');
+    add(security,'p','algebra-auth-small','Здесь можно изменить пароль от аккаунта.');
     const securityButton=button(security,'Изменить пароль',()=>{
       securityButton.hidden=true;
       const form=add(security,'form','algebra-auth-form algebra-password-change-form');
