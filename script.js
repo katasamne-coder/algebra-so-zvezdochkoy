@@ -10,6 +10,12 @@ const lvl=t=>`<span class="pill level${t.level}">${levelName(t.level)}</span>`;
 const done=id=>Boolean(progress.completed[id]);
 const count=(g=null)=>TASKS.filter(t=>(g===null||t.grade===g)&&done(t.id)).length;
 function save(){if(window.algebraGuestMode)return;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}catch(e){}}
+// Используется только после проверки сессии ученика; гостевой прогресс не передаётся.
+window.algebraGetLocalCompletedTasks=function(){
+  if(window.algebraGuestMode)return [];
+  return TASKS.filter(t=>progress.completed[t.id] && [7,8,9].includes(Number(t.grade)))
+    .map(t=>({id:String(t.id),grade:Number(t.grade)}));
+};
 window.algebraSetGuestMode=function(active){
   window.algebraGuestMode=Boolean(active);
   if(active){progress={completed:{},tests:[]};state.test=null;}

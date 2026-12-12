@@ -26,6 +26,13 @@
    if(userId!==user.id){userId=user.id;window.algebraResetStudentLocalProgress?.(user.id);}
    const keys=(data||[]).filter(x=>x.activity_type==='bank'&&x.score===x.total).map(x=>x.activity_key);
    window.algebraReceiveSyncedBank?.(keys);
+   // В прошлых версиях задачи 8 и 9 классов сохранялись только в браузере.
+   // После привязки локальных данных к текущему аккаунту перенесём их в Supabase.
+   const serverKeys=new Set(keys);
+   const local=window.algebraGetLocalCompletedTasks?.()||[];
+   for(const item of local){
+     if(!serverKeys.has(item.id))await record('bank',item.id,item.grade,1,1);
+   }
    const trainer={};(data||[]).filter(x=>x.activity_type==='trainer').forEach(x=>{trainer[x.activity_key]={best:x.score,total:x.total,date:new Date().toISOString()};});
    window.algebraReceiveSyncedTrainer?.(trainer);
   }catch(e){console.warn('Прогресс не удалось восстановить:',e.message||e);}
