@@ -1,3 +1,46 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Демонстрация возможностей — Алгебра со звёздочкой</title><link rel="stylesheet" href="demo.css?v=34"></head>
-<body><div class="demo-app"><aside class="demo-side"><a class="brand" href="index.html"><span class="brand-symbol">∑</span><span>алгебра<span class="accent">.</span><small>со звёздочкой ✦</small></span></a><p class="side-label">Демонстрационный режим</p><div class="role-list" role="group" aria-label="Выбрать роль"><button data-role="guest" class="role-button">◌ <span>Гость</span></button><button data-role="student" class="role-button">✎ <span>Ученик</span></button><button data-role="teacher" class="role-button">▤ <span>Учитель</span></button></div><div class="nav-title">Разделы</div><nav id="demoNav" aria-label="Разделы демонстрации"></nav><div class="side-bottom"><p>Все ученики, классы и оценки — вымышленные. Изменения не сохраняются.</p><a href="index.html" class="plain-link">↩ Открыть настоящий сайт</a></div></aside><div class="page"><header class="top"><button type="button" class="mobile-toggle" id="mobileToggle" aria-controls="sidebarNav" aria-expanded="false">☰ Меню</button><span id="crumb">Демонстрация</span><span class="pill">Обзор возможностей · v34</span></header><main id="demoMain" tabindex="-1"></main><footer>Алгебра со звёздочкой ✦ · демонстрационные данные</footer></div></div><script src="demo.js?v=34"></script></body></html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Демонстрация — Алгебра со звёздочкой</title>
+  <link rel="stylesheet" href="style.css?v=35">
+  <link rel="stylesheet" href="redesign_v14.css?v=35">
+  <link rel="stylesheet" href="theme_unified_v21.css?v=35">
+  <link rel="stylesheet" href="demo.css?v=35">
+  <link rel="stylesheet" href="demo_fidelity_v35.css?v=35">
+</head>
+<body class="demo-mode" data-build="35">
+<div class="shell demo-app">
+  <aside class="sidebar demo-side" id="demoSidebar" aria-label="Навигация демонстрации">
+    <a class="brand" href="index.html"><span class="brand-mark">∑</span><span>алгебра<span class="brand-accent">.</span><small>со звёздочкой ✦</small></span></a>
+    <div class="chosen-grade demo-grade"><span id="demoGrade">8 класс · демонстрация</span></div>
+    <nav class="nav" id="demoNav" aria-label="Разделы демонстрации"></nav>
+    <div class="demo-side-bottom">
+      <span class="demo-indicator">● Демо-режим</span>
+      <p>Показаны вымышленные данные. Изменения не сохраняются.</p>
+      <a href="index.html">Открыть обычный сайт</a>
+    </div>
+  </aside>
+  <div class="main-area page">
+    <header class="topbar top">
+      <button class="mobile-menu" type="button" id="mobileToggle" aria-controls="demoSidebar" aria-expanded="false" aria-label="Открыть меню">☰</button>
+      <span class="topbar-breadcrumb" id="crumb">Демонстрация / Обзор</span>
+      <div class="demo-top-actions">
+        <span class="demo-top-label">Показ интерфейса</span>
+        <label class="demo-role-switch" for="demoRole"><span id="demoRoleLabel">Кабинет гостя</span><span class="demo-chevron" aria-hidden="true">⌄</span>
+          <select id="demoRole" aria-label="Выбрать роль для демонстрации">
+            <option value="guest">Гость</option>
+            <option value="student">Ученик</option>
+            <option value="teacher">Учитель</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <main id="demoMain" class="demo-content" tabindex="-1"></main>
+    <footer>Алгебра со звёздочкой ✦ <span>Ознакомительная версия · данные вымышлены</span></footer>
+  </div>
+</div>
+<script src="demo.js?v=35"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+/* v35: same layout, branding, navigation and topbar as the production site. */
+body.demo-mode{--violet:#7554b6;--deep:#34244d;--pale:#f4f0fc;--line:#e6dff0;--muted:#756d84;color:var(--ink);background:var(--bg)}
+.demo-app.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.demo-app .demo-side.sidebar{background:#fff;border-right:1px solid #eeedf4;position:sticky;top:0;width:auto;height:100vh;padding:27px 14px 18px;display:flex;flex-direction:column;gap:0;overflow-y:auto;z-index:11}
+.demo-app .brand{margin:0;padding:0 9px 35px;display:flex;gap:10px;font-size:20px;align-items:center;color:var(--navy);font-weight:900;letter-spacing:-.055em}
+.demo-app .brand-mark{background:var(--blue);color:white;padding:0;border-radius:13px;font-size:25px}
+.demo-app .brand small{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.03em}
+.demo-app .chosen-grade.demo-grade{display:flex;margin-bottom:18px;font-size:12px;font-weight:700;color:var(--blue)}
+.demo-app .nav{display:grid;gap:7px;flex-wrap:initial;padding:0}
+.demo-app .nav-button{display:flex;width:100%;margin:0;padding:12px 14px;border:0;border-radius:13px;font-size:14px;color:#69708a;font-weight:700;gap:12px;text-align:left;background:transparent}
+.demo-app .nav-button.active{background:var(--pale);color:var(--blue)}
+.demo-app .nav-button span{font-size:23px;width:24px;text-align:center;line-height:1}
+.demo-app .demo-side-bottom{margin-top:auto;border-top:1px solid var(--border);padding:16px 9px;font-size:12px;color:var(--muted)}
+.demo-side-bottom p{font-size:12px;margin:6px 0 8px}
+.demo-side-bottom a{color:var(--blue);font-weight:700}
+.demo-indicator{color:var(--blue);font-weight:800}
+.demo-app .page.main-area{display:flex;flex-direction:column;min-width:0}
+.demo-app .topbar.top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:66px;height:66px;padding:0 clamp(20px,4vw,54px);background:#ffffffdf;border-bottom:1px solid var(--border);color:var(--muted)}
+.demo-app .topbar-breadcrumb{font-size:13px;flex:1;min-width:0}
+.demo-top-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.demo-top-label{font-size:11px;color:var(--muted)}
+.demo-role-switch{position:relative;min-width:165px;border:1px solid #dfd7f0;display:flex;align-items:center;justify-content:space-between;gap:9px;padding:8px 11px;background:#f4f2fb;border-radius:18px;color:var(--blue);font-size:12px;font-weight:800;cursor:pointer}
+.demo-role-switch select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;min-width:0}
+.demo-role-switch:focus-within{outline:2px solid #9a80de;outline-offset:3px}
+.demo-chevron{font-size:17px;line-height:1}
+.demo-app main.demo-content{width:100%;max-width:1320px;margin:0 auto;padding:38px clamp(18px,4vw,54px) 75px;flex:1;min-height:calc(100vh - 140px)}
+.demo-app footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:25px clamp(18px,4vw,54px);border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+/* Keep demo components consistent with the production card system. */
+.demo-content .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.demo-content .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.demo-content .card{padding:23px;background:#fff;border:1px solid var(--border);border-radius:19px;box-shadow:var(--shadow)}
+.demo-content h1{font-size:clamp(32px,4vw,51px);line-height:1.22;margin:12px 0 18px}
+.demo-content h2{font-size:clamp(22px,2.4vw,29px);line-height:1.22}
+.demo-content .lead{font-size:17px;max-width:680px}
+.demo-content .eyebrow{color:var(--blue);font-weight:900}
+.demo-content .hero{display:block;position:relative;min-height:0;background:var(--navy);color:#fff;border:0;border-radius:26px;padding:30px}
+.demo-content .hero h2,.demo-content .hero p{color:#fff}
+.demo-content .hero p{opacity:.79}
+.demo-content .hero.profile{display:flex;align-items:center;gap:15px}
+.demo-content .hero.profile h2{font-size:24px}
+.demo-content .hero.profile p{margin:5px 0}
+.demo-content .kpi{color:var(--navy)}
+.demo-content .demo-btn{background:var(--blue)}
+.demo-content .demo-btn.secondary{background:#f0efff;color:var(--blue)}
+.demo-content .mini-tag,.demo-content .tag{background:#f0efff;color:var(--blue)}
+.demo-content .bar>span{background:var(--blue)}
+.demo-content .avatar{background:#f0efff;color:var(--blue)}
+.demo-content .note{border-left-color:var(--blue)}
+.demo-content .list-row{background:#fff}
+@media (max-width:850px){
+ .demo-app.shell{display:block}
+ .demo-app .demo-side.sidebar{position:fixed;left:-270px;top:0;width:248px;height:100vh;transition:left .2s ease;box-shadow:0 8px 30px #271c3926}
+ .demo-app .demo-side.sidebar.demo-open{left:0}
+ .demo-app .topbar.top{height:60px;min-height:60px;padding:0 18px}
+ .demo-app .mobile-menu{display:block;font-size:21px;padding:5px}
+ .demo-top-label{display:none}
+ .demo-app main.demo-content{padding:24px 18px 40px}
+}
+@media (max-width:600px){
+ .demo-app .topbar-breadcrumb{font-size:11px;max-width:35vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .demo-role-switch{min-width:144px;font-size:11px;padding:7px 9px}
+ .demo-content .grid,.demo-content .grid.two,.demo-content .columns{grid-template-columns:1fr}
+ .demo-content h1{font-size:32px}
+ .demo-content .card{padding:18px}
+ .demo-app footer{flex-direction:column;gap:5px}
+}
