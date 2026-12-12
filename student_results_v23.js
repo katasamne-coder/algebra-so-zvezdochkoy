@@ -114,7 +114,7 @@
  function showDetails(index){const r=knownResults[index],el=$('srDetails');if(!r||!el)return;const events=Array.isArray(r.events)?r.events:[];
   el.innerHTML=`<div class="sr-detail"><h3>Журнал контрольной</h3><p>${esc(time(r.finished_at))} · ${Number(r.correct)} из ${Number(r.task_count)}</p>${events.length?`<ul>${events.map(x=>`<li>${esc(time(x.at))}: ${esc(x.kind)}</li>`).join('')}</ul>`:'<p>Событий не зафиксировано.</p>'}</div>`;
  }
- function init(){const nav=$('nav');if(!nav||$('teacherStudentResultsNav'))return;const b=document.createElement('button');b.id='teacherStudentResultsNav';b.type='button';b.className='nav-button teacher-nav';b.hidden=true;b.innerHTML='<span>▤</span> Классы';b.addEventListener('click',open);nav.append(b);}
+ function init(){const nav=$('nav');if(!nav||$('teacherStudentResultsNav'))return;const b=document.createElement('button');b.id='teacherStudentResultsNav';b.type='button';b.className='nav-button teacher-nav';b.hidden=true;b.style.display='none';b.innerHTML='<span>▤</span> Классы';b.addEventListener('click',open);nav.append(b);}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
  window.AlgebraStudentResultsTeacher={open};
 })();

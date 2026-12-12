@@ -71,7 +71,7 @@
     document.body.dataset.accountRole=role||'guest';
     document.body.classList.toggle('algebra-gate-open',!role);
     document.querySelectorAll('.student-nav').forEach(e=>{e.hidden=role!=='student';});
-    document.querySelectorAll('.teacher-nav').forEach(e=>{e.hidden=role!=='teacher';});
+    document.querySelectorAll('.teacher-nav').forEach(e=>{e.hidden=role!=='teacher';e.style.display=role==='teacher'?'':'none';});
     const teacherIds=['teacherBuilderNav','teacherActivitiesNav'];
     for(const id of teacherIds){const el=$(id);if(el){el.hidden=role!=='teacher';el.style.display=role==='teacher'?'':'none';}}
     const pill=document.querySelector('.topbar-pill');if(pill)pill.textContent=role==='teacher'?'Кабинет учителя':role==='student'?'Кабинет ученика':role==='guest'?'Гостевой режим':'7–9 классы';
